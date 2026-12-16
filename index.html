@@ -239,6 +239,26 @@
       pointer-events: none;
     }
 
+    /* 十字キー・ボタン位置調整モード用スタイル */
+    .pad-draggable {
+      position: relative;
+      z-index: 20;
+      transition: box-shadow 0.15s ease;
+    }
+    .pad-adjusting {
+      outline: 2.5px dashed #fde047;
+      outline-offset: 5px;
+      border-radius: 24px;
+      background: rgba(250, 204, 21, 0.14);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.45);
+      cursor: grab;
+      z-index: 45;
+      touch-action: none;
+    }
+    .pad-adjusting:active {
+      cursor: grabbing;
+    }
+
     /* 丸型アーケード A / B ボタン */
     .arcade-btn {
       position: relative;
@@ -682,6 +702,25 @@
               <div id="bgmSlotList" class="flex flex-col gap-1"></div>
             </div>
 
+            <!-- 十字キー・操作パッド配置設定 -->
+            <div class="w-full bg-white/10 rounded-xl p-2.5 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] text-amber-200 font-bold tracking-wider">🕹️ 十字キー・操作パッド配置</span>
+                <span class="text-[9px] text-indigo-200/80">プレイ中も変更可</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="dpadSideLeftBtn" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-cyan-500 text-white shadow">
+                  ◀ 左に十字キー (標準)
+                </button>
+                <button id="dpadSideRightBtn" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white/10 text-indigo-200 hover:bg-white/20">
+                  右に十字キー ▶
+                </button>
+              </div>
+              <button id="btnResetPadFromTitle" type="button" class="py-1 px-2 rounded-lg text-[10px] font-bold bg-white/10 text-indigo-200 hover:bg-white/20 transition">
+                ↺ 十字キー位置の微調整をリセット
+              </button>
+            </div>
+
             <button id="btnStartGame" class="game-btn btn-primary w-full py-3 text-base sm:text-lg mt-1">
               ⚔️ 対戦スタート！
             </button>
@@ -735,26 +774,33 @@
               </div>
             </div>
 
-            <button id="btnNextStage" class="hidden game-btn btn-emerald w-full py-3 text-base mt-1">
-              🔥 次のステージへ！
-            </button>
-            <button id="btnRetry" class="game-btn btn-primary w-full py-3 text-base mt-1">
-              🔥 もういちど対戦
-            </button>
-            <button id="btnResultTitle" class="game-btn btn-slate w-full py-2 text-xs">
-              設定をかえて遊ぶ
-            </button>
+            <div class="w-full flex flex-col gap-2 mt-1">
+              <button id="btnNextStage" class="hidden game-btn btn-emerald w-full py-3 text-sm sm:text-base">
+                🔥 次のステージへ
+              </button>
+              <button id="btnRetry" class="game-btn btn-primary w-full py-3 text-sm sm:text-base">
+                🔥 もういちど対戦
+              </button>
+              <button id="btnResultTitle" class="game-btn btn-slate w-full py-2 text-xs sm:text-sm">
+                🏠 タイトルへ戻る
+              </button>
+            </div>
           </div>
 
         </div>
       </div>
     </main>
 
-    <!-- コントロールパッド（左：十字キー / 右：B・A回転ボタン） -->
-    <section class="w-full max-w-[480px] glass-panel px-4 py-2 sm:px-6 sm:py-2.5 mt-0.5">
-      <div class="flex items-center justify-between gap-4">
-        <!-- 左：十字キー（D-Pad） -->
-        <div class="flex items-center gap-2.5">
+    <!-- コントロールパッド（十字キー位置変更・左右入替・自由ドラッグ配置対応） -->
+    <section id="controlPadSection" class="relative w-full max-w-[480px] glass-panel px-3 py-2 sm:px-5 sm:py-2.5 mt-0.5">
+      <!-- 位置調整モード中の案内バッジ -->
+      <div id="padAdjustHint" class="hidden text-center text-[10px] sm:text-xs font-extrabold text-yellow-200 bg-slate-950/80 border border-yellow-300/60 rounded-full px-3 py-0.5 mb-1.5 shadow">
+        ✥ 十字キーやA・Bボタンをドラッグして好きな位置へ移動！
+      </div>
+
+      <div id="controlPadInner" class="flex flex-row items-center justify-between gap-2">
+        <!-- 十字キー（D-Pad）ブロック -->
+        <div id="dpadContainer" class="pad-draggable flex items-center gap-2">
           <div id="dpadPad" class="dpad-pad" role="group" aria-label="十字キー">
             <div id="dpadUp" class="dpad-btn dpad-up">▲</div>
             <div id="dpadDown" class="dpad-btn dpad-btn-down dpad-down">▼</div>
@@ -767,8 +813,21 @@
           </span>
         </div>
 
-        <!-- 右：Bボタン（反時計回り）・Aボタン（時計回り） -->
-        <div class="flex items-center gap-3 sm:gap-4 pr-1">
+        <!-- 中央：十字キー位置変更ツールバー -->
+        <div class="flex flex-col items-center justify-center gap-1.5 shrink-0 z-10">
+          <button id="btnSwapPadSide" type="button" class="game-btn btn-slate px-2 py-1 text-[10px] sm:text-[11px] rounded-xl" title="十字キーとA・Bボタンの左右を入れ替え">
+            ⇄ 左右入替
+          </button>
+          <button id="btnTogglePadAdjust" type="button" class="game-btn btn-amber px-2 py-1 text-[10px] sm:text-[11px] rounded-xl" title="ドラッグして十字キーの位置を自由に移動">
+            ✥ 位置調整
+          </button>
+          <button id="btnResetPadPos" type="button" class="hidden game-btn btn-blue px-2 py-0.5 text-[10px] rounded-lg" title="初期位置に戻す">
+            ↺ 初期位置
+          </button>
+        </div>
+
+        <!-- Bボタン（反時計回り）・Aボタン（時計回り）ブロック -->
+        <div id="abBtnContainer" class="pad-draggable flex items-center gap-3 sm:gap-4 px-1 py-1">
           <button id="ctrlBtnB" type="button" class="arcade-btn arcade-btn-b translate-y-2" aria-label="Bボタン：反時計回りに回転">
             <span class="font-display text-lg sm:text-xl leading-none">B</span>
             <span class="text-[11px] font-extrabold leading-none mt-0.5">↺</span>
@@ -790,7 +849,7 @@
      * ・プレイヤーとCPUが同一ツモ順で競い合う本格対戦システム
      * ・おじゃまぷよの送信・相殺（そうさい）・予告表示・隣接巻き込み消去
      * ・3段階の強さ（よわい / ふつう / つよい）を備えたCPU AI
-     * ・時計回り回転・滑らか補間・落下ストレッチ＆残像・着地バウンド演出
+     * ・時計回り／反時計回り回転・滑らか補間・落下ストレッチ＆残像・着地バウンド演出
      * ・同色ぷよ同士がぷにゅっとくっつく3レイヤー一体化描画
      * ・色別＆状況別の多彩な表情と、着地後もぷるぷる動くアイドルアニメーション
      * ・Tone.js によるリアルタイム効果音合成（外部音源不要）
@@ -3747,6 +3806,16 @@
       btnNextStage: document.getElementById('btnNextStage'),
       btnRetry: document.getElementById('btnRetry'),
       btnResultTitle: document.getElementById('btnResultTitle'),
+      dpadSideLeftBtn: document.getElementById('dpadSideLeftBtn'),
+      dpadSideRightBtn: document.getElementById('dpadSideRightBtn'),
+      btnResetPadFromTitle: document.getElementById('btnResetPadFromTitle'),
+      controlPadInner: document.getElementById('controlPadInner'),
+      padAdjustHint: document.getElementById('padAdjustHint'),
+      dpadContainer: document.getElementById('dpadContainer'),
+      abBtnContainer: document.getElementById('abBtnContainer'),
+      btnSwapPadSide: document.getElementById('btnSwapPadSide'),
+      btnTogglePadAdjust: document.getElementById('btnTogglePadAdjust'),
+      btnResetPadPos: document.getElementById('btnResetPadPos'),
       dpadPad: document.getElementById('dpadPad'),
       dpadUp: document.getElementById('dpadUp'),
       dpadDown: document.getElementById('dpadDown'),
@@ -4529,6 +4598,7 @@
 
       if (pad) {
         pad.addEventListener('pointerdown', (e) => {
+          if (typeof padLayoutCtrl !== 'undefined' && padLayoutCtrl.isAdjusting) return;
           e.preventDefault();
           if (activePointerId !== null) return;
           activePointerId = e.pointerId;
@@ -4537,6 +4607,7 @@
         });
 
         pad.addEventListener('pointermove', (e) => {
+          if (typeof padLayoutCtrl !== 'undefined' && padLayoutCtrl.isAdjusting) return;
           if (e.pointerId !== activePointerId) return;
           e.preventDefault();
           applyDirection(detectDirection(e.clientX, e.clientY));
@@ -4558,6 +4629,7 @@
     function bindArcadeButton(btn, action) {
       if (!btn) return;
       btn.addEventListener('pointerdown', (e) => {
+        if (typeof padLayoutCtrl !== 'undefined' && padLayoutCtrl.isAdjusting) return;
         e.preventDefault();
         btn.classList.add('pressed');
         if (match.status === 'PLAYING') action();
@@ -4574,6 +4646,162 @@
     // Aボタン：時計回り / Bボタン：反時計回り
     bindArcadeButton(dom.ctrlBtnA, () => playerBoard.rotateClockwise());
     bindArcadeButton(dom.ctrlBtnB, () => playerBoard.rotateCounterClockwise());
+
+    // 十字キー・操作パッド配置カスタマイズ（左右入替 ＆ 自由ドラッグ移動）
+    const padLayoutCtrl = (() => {
+      const STORAGE_KEY = 'puyopop_pad_layout_v1';
+      const state = {
+        side: 'left', // 'left' | 'right'
+        dpadOffset: { x: 0, y: 0 },
+        abOffset: { x: 0, y: 0 },
+        isAdjusting: false
+      };
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            side: state.side,
+            dpadOffset: state.dpadOffset,
+            abOffset: state.abOffset
+          }));
+        } catch (_) {}
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.side === 'left' || parsed.side === 'right')) {
+            state.side = parsed.side;
+          }
+          if (parsed && parsed.dpadOffset && typeof parsed.dpadOffset.x === 'number') {
+            state.dpadOffset = { x: parsed.dpadOffset.x, y: parsed.dpadOffset.y || 0 };
+          }
+          if (parsed && parsed.abOffset && typeof parsed.abOffset.x === 'number') {
+            state.abOffset = { x: parsed.abOffset.x, y: parsed.abOffset.y || 0 };
+          }
+        } catch (_) {}
+      }
+
+      function apply() {
+        if (dom.controlPadInner) {
+          dom.controlPadInner.classList.toggle('flex-row', state.side === 'left');
+          dom.controlPadInner.classList.toggle('flex-row-reverse', state.side === 'right');
+        }
+        if (dom.dpadContainer) {
+          dom.dpadContainer.style.transform = `translate(${state.dpadOffset.x}px, ${state.dpadOffset.y}px)`;
+        }
+        if (dom.abBtnContainer) {
+          dom.abBtnContainer.style.transform = `translate(${state.abOffset.x}px, ${state.abOffset.y}px)`;
+        }
+        if (dom.dpadSideLeftBtn && dom.dpadSideRightBtn) {
+          dom.dpadSideLeftBtn.className = state.side === 'left'
+            ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-cyan-500 text-white shadow'
+            : 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white/10 text-indigo-200 hover:bg-white/20';
+          dom.dpadSideRightBtn.className = state.side === 'right'
+            ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-cyan-500 text-white shadow'
+            : 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white/10 text-indigo-200 hover:bg-white/20';
+        }
+      }
+
+      function setSide(side) {
+        state.side = side === 'right' ? 'right' : 'left';
+        // 左右入れ替え時は水平オフセットの向きも自然に反転
+        state.dpadOffset.x = -state.dpadOffset.x;
+        state.abOffset.x = -state.abOffset.x;
+        apply();
+        save();
+      }
+
+      function toggleSide() {
+        setSide(state.side === 'left' ? 'right' : 'left');
+      }
+
+      function toggleAdjustMode(force) {
+        state.isAdjusting = typeof force === 'boolean' ? force : !state.isAdjusting;
+        dpadCtrl.resetPad();
+
+        if (dom.dpadContainer) dom.dpadContainer.classList.toggle('pad-adjusting', state.isAdjusting);
+        if (dom.abBtnContainer) dom.abBtnContainer.classList.toggle('pad-adjusting', state.isAdjusting);
+        if (dom.padAdjustHint) dom.padAdjustHint.classList.toggle('hidden', !state.isAdjusting);
+        if (dom.btnResetPadPos) dom.btnResetPadPos.classList.toggle('hidden', !state.isAdjusting);
+
+        if (dom.btnTogglePadAdjust) {
+          if (state.isAdjusting) {
+            dom.btnTogglePadAdjust.textContent = '✔ 調整完了';
+            dom.btnTogglePadAdjust.className = 'game-btn btn-emerald px-2 py-1 text-[10px] sm:text-[11px] rounded-xl';
+          } else {
+            dom.btnTogglePadAdjust.textContent = '✥ 位置調整';
+            dom.btnTogglePadAdjust.className = 'game-btn btn-amber px-2 py-1 text-[10px] sm:text-[11px] rounded-xl';
+          }
+        }
+      }
+
+      function resetPositions() {
+        state.dpadOffset = { x: 0, y: 0 };
+        state.abOffset = { x: 0, y: 0 };
+        apply();
+        save();
+      }
+
+      function attachDrag(el, targetKey) {
+        if (!el) return;
+        let dragPointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let origX = 0;
+        let origY = 0;
+
+        el.addEventListener('pointerdown', (e) => {
+          if (!state.isAdjusting) return;
+          e.preventDefault();
+          e.stopPropagation();
+          dragPointerId = e.pointerId;
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+          startX = e.clientX;
+          startY = e.clientY;
+          origX = state[targetKey].x;
+          origY = state[targetKey].y;
+        }, true);
+
+        el.addEventListener('pointermove', (e) => {
+          if (!state.isAdjusting || e.pointerId !== dragPointerId) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          // 画面外へ飛び出しすぎないよう移動範囲をクランプ
+          state[targetKey].x = Math.max(-180, Math.min(180, Math.round(origX + dx)));
+          state[targetKey].y = Math.max(-320, Math.min(60, Math.round(origY + dy)));
+          apply();
+        }, true);
+
+        const endDrag = (e) => {
+          if (e.pointerId !== dragPointerId) return;
+          dragPointerId = null;
+          save();
+        };
+        el.addEventListener('pointerup', endDrag, true);
+        el.addEventListener('pointercancel', endDrag, true);
+      }
+
+      attachDrag(dom.dpadContainer, 'dpadOffset');
+      attachDrag(dom.abBtnContainer, 'abOffset');
+
+      if (dom.dpadSideLeftBtn) dom.dpadSideLeftBtn.addEventListener('click', () => setSide('left'));
+      if (dom.dpadSideRightBtn) dom.dpadSideRightBtn.addEventListener('click', () => setSide('right'));
+      if (dom.btnResetPadFromTitle) dom.btnResetPadFromTitle.addEventListener('click', resetPositions);
+      if (dom.btnSwapPadSide) dom.btnSwapPadSide.addEventListener('click', toggleSide);
+      if (dom.btnTogglePadAdjust) dom.btnTogglePadAdjust.addEventListener('click', () => toggleAdjustMode());
+      if (dom.btnResetPadPos) dom.btnResetPadPos.addEventListener('click', resetPositions);
+
+      return {
+        get isAdjusting() { return state.isAdjusting; },
+        init() { load(); apply(); },
+        toggleAdjustMode
+      };
+    })();
 
     // キーボード操作（十字キー＆A/Bボタン見た目とも連動）
     window.addEventListener('keydown', (e) => {
@@ -4719,6 +4947,8 @@
       // 同フォルダに設定シート画像があれば自動読み込みを試行
       tryAutoLoadLocalSheet('luna', '1797187126643.jpg');
       tryAutoLoadLocalSheet('ignis', '1797187137781.jpg');
+
+      padLayoutCtrl.init();
 
       lastTime = performance.now();
       requestAnimationFrame(gameLoop);
