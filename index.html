@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PUYO POP! VS - ぷよぷよ風おじゃま連鎖バトル</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
@@ -23,18 +22,29 @@
       -webkit-user-select: none;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       width: 100%;
+      height: 100%;
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       min-height: 100vh;
-      height: 100vh;
-      height: 100dvh;
       overflow: hidden;
-      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
       background: radial-gradient(circle at 20% 20%, #3b1d6e 0%, #1e1b4b 45%, #090d16 100%);
       color: #fff;
       touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     .font-display {
@@ -254,6 +264,8 @@
       width: 34px;
       height: 48px;
       border-radius: 11px 11px 4px 4px;
+      opacity: 0.42;
+      color: rgba(255, 255, 255, 0.35);
     }
 
     .dpad-down {
@@ -567,7 +579,7 @@
         </div>
 
         <!-- 右側：Bボタン（反時計回り）・Aボタン（時計回り） -->
-        <div id="abWrapper" class="relative flex items-end gap-2 sm:gap-3.5 touch-none">
+        <div id="abWrapper" class="relative flex items-end gap-3 sm:gap-4 touch-none">
           <button id="btnRotateCCW" type="button" class="ab-btn btn-b-style mb-0.5" style="width: 52px; height: 52px;" aria-label="Bボタン 反時計回り">
             <span class="font-display text-base sm:text-xl leading-none">B</span>
             <span class="text-[9px] sm:text-[10px] leading-none mt-0.5">↺</span>
@@ -584,10 +596,10 @@
   <!-- =========================================================
        モーダルオーバーレイ（タイトル・キャラ選択 / ポーズ / 勝敗リザルト）
        ========================================================= -->
-  <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto" style="min-height: 100%;">
 
     <!-- 1. タイトル＆キャラクター・ステージ設定画面 -->
-    <div id="startView" class="glass-panel w-full max-w-xl rounded-3xl p-3.5 sm:p-5 flex flex-col gap-2.5 max-h-[94dvh] overflow-y-auto thin-scroll">
+    <div id="startView" class="glass-panel w-full max-w-xl rounded-3xl p-3.5 sm:p-5 flex flex-col gap-2.5 overflow-y-auto thin-scroll" style="max-height: 94vh;">
       <div class="text-center flex flex-col items-center">
         <!-- カラフルぷよトップイラスト -->
         <div class="w-44 sm:w-52 h-14 sm:h-16 mb-1 flex items-center justify-center">
@@ -712,69 +724,114 @@
         </div>
       </div>
 
-      <!-- 設定シート画像からの自動切り抜き読み込み -->
-      <div class="w-full bg-white/10 rounded-xl p-2 flex flex-col gap-1.5">
+      <!-- キャラクター画像の切り抜き読み込み（一度読込で自動永続保存） -->
+      <div class="w-full bg-white/10 rounded-xl p-2 flex flex-col gap-1.5 border border-amber-300/20">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] text-amber-200 font-bold tracking-wider">🖼️ 設定シート画像をそのまま切り抜き</span>
-          <div class="flex items-center gap-1.5">
-            <span id="sheetLoadStatus" class="text-[9px] text-indigo-200/80">未読込</span>
-            <button id="btnClearSheets" type="button" class="hidden py-0.5 px-1.5 rounded text-[9px] font-bold bg-rose-500/40 border border-rose-300/40 text-rose-100 hover:bg-rose-500/60 transition" title="保存した切り抜き画像をリセット">
-              🗑 解除
+          <div class="flex items-center gap-1 min-w-0">
+            <span class="text-[10px] text-amber-200 font-bold tracking-wider truncate">🖼️ キャラ画像読込</span>
+            <span class="px-1.5 py-0.2 rounded bg-emerald-500/25 border border-emerald-300/40 text-[8.5px] font-extrabold text-emerald-200 shrink-0">自動保存</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="sheetLoadStatus" class="text-[9px] text-indigo-200/85">未読込</span>
+            <button id="btnClearSheets" type="button" class="hidden py-0.5 px-1.5 rounded text-[9px] font-bold bg-rose-500/40 border border-rose-300/40 text-rose-100 hover:bg-rose-500/60 transition" title="保存した全画像をリセット">
+              🗑 全解除
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <label class="cursor-pointer py-1 px-1.5 rounded-lg bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/40 text-center text-[10px] font-bold text-pink-100 truncate">
-            📁 ルナ
-            <input id="inputSheetLuna" type="file" accept="image/*" class="hidden" />
-          </label>
-          <label class="cursor-pointer py-1 px-1.5 rounded-lg bg-orange-500/25 hover:bg-orange-500/40 border border-orange-300/40 text-center text-[10px] font-bold text-orange-100 truncate">
-            📁 イグニス
-            <input id="inputSheetIgnis" type="file" accept="image/*" class="hidden" />
-          </label>
-          <label class="cursor-pointer py-1 px-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/40 text-center text-[10px] font-bold text-emerald-100 truncate">
-            📁 ミント
-            <input id="inputSheetMint" type="file" accept="image/*" class="hidden" />
-          </label>
-          <label class="cursor-pointer py-1 px-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/40 text-center text-[10px] font-bold text-sky-100 truncate">
-            📁 ノヴァ
-            <input id="inputSheetNova" type="file" accept="image/*" class="hidden" />
-          </label>
-          <label class="cursor-pointer py-1 px-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/40 text-center text-[10px] font-bold text-amber-100 truncate">
-            📁 ピコ
-            <input id="inputSheetPico" type="file" accept="image/*" class="hidden" />
-          </label>
-          <label class="cursor-pointer py-1 px-1.5 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-300/40 text-center text-[10px] font-bold text-purple-100 truncate">
-            📁 魔王ゼノン
-            <input id="inputSheetXenon" type="file" accept="image/*" class="hidden" />
-          </label>
-        </div>
+        <div id="sheetButtonGrid" class="grid grid-cols-3 gap-1.5"></div>
       </div>
 
-      <!-- ステージ別BGM設定 -->
-      <div class="w-full bg-white/10 rounded-xl p-2 flex flex-col gap-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] text-sky-200 font-bold tracking-wider">🎵 ステージ別BGM設定 (動画/音声ファイル対応)</span>
-          <span class="text-[9px] text-white/60">未設定時は内蔵BGM再生</span>
+      <!-- ステージ別BGM設定（一度読込で自動永続保存） -->
+      <div class="w-full bg-white/10 rounded-xl p-2 flex flex-col gap-1.5 border border-sky-300/20">
+        <div class="flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1 min-w-0">
+            <span class="text-[10px] text-sky-200 font-bold tracking-wider truncate">🎵 ステージ別BGM設定</span>
+            <span class="px-1.5 py-0.2 rounded bg-emerald-500/25 border border-emerald-300/40 text-[8.5px] font-extrabold text-emerald-200 shrink-0">自動保存</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="bgmSaveStatus" class="text-[9px] text-white/65">未設定時は内蔵BGM</span>
+            <button id="btnClearAllBgm" type="button" class="hidden py-0.5 px-1.5 rounded text-[9px] font-bold bg-rose-500/40 border border-rose-300/40 text-rose-100 hover:bg-rose-500/60 transition" title="保存した全BGMをリセット">
+              🗑 全解除
+            </button>
+          </div>
         </div>
         <div id="bgmSlotGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-1"></div>
       </div>
 
-      <!-- VOICEVOX キャラクターボイス設定 -->
+      <!-- VOICEVOX キャラクターボイス設定（GitHub Pages 静的パック＆リアルタイム両対応） -->
       <div class="w-full bg-white/10 rounded-xl p-2 flex flex-col gap-1.5 border border-emerald-300/25">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <span class="text-[10px] text-emerald-200 font-bold tracking-wider">🎙️ VOICEVOX ボイス連携</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] text-emerald-200 font-bold tracking-wider">🎙️ VOICEVOX ボイス連携 (GitHub対応)</span>
+            <button id="btnVvHelpToggle" type="button" class="px-1.5 py-0.2 rounded bg-white/15 hover:bg-white/25 text-[9px] font-bold text-indigo-100">
+              ❓ 接続・公開ガイド
+            </button>
+          </div>
           <span id="vvStatusBadge" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/25 border border-amber-300/40 text-amber-200">
-            未接続 (内蔵音声フォールバック)
+            確認中...
           </span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <input id="vvEndpointInput" type="text" value="http://127.0.0.1:50021" placeholder="http://127.0.0.1:50021"
+
+        <!-- エンジン接続バー（ローカル / HTTPSトンネルURL対応） -->
+        <div class="flex items-center gap-1">
+          <input id="vvEndpointInput" type="text" value="http://127.0.0.1:50021" placeholder="http://127.0.0.1:50021 または https://..."
             class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950/70 border border-white/20 text-[10px] text-white font-mono focus:outline-none focus:border-emerald-300" />
+          <button id="btnVvPreset50021" type="button" class="px-1.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[9px] font-bold text-indigo-100 shrink-0" title="VOICEVOX標準ポート">
+            :50021
+          </button>
+          <button id="btnVvPreset10101" type="button" class="px-1.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[9px] font-bold text-indigo-100 shrink-0" title="AivisSpeech標準ポート">
+            :10101
+          </button>
           <button id="btnVvConnect" type="button"
             class="px-2.5 py-1 rounded-lg bg-emerald-500/40 hover:bg-emerald-500/60 border border-emerald-300/50 text-[10px] font-extrabold text-white shrink-0 transition active:scale-95">
-            🔌 接続＆話者取得
+            🔌 接続
           </button>
+        </div>
+
+        <!-- GitHub Pages 用ボイスパック書き出し＆ローカル読込バー -->
+        <div class="flex flex-wrap items-center justify-between gap-1 bg-slate-950/45 rounded-lg px-2 py-1 border border-white/10">
+          <span class="text-[9px] text-sky-200 font-bold">🐙 GitHub Pages 公開用:</span>
+          <div class="flex flex-wrap items-center gap-1">
+            <button id="btnExportGithubVoicesZip" type="button"
+              class="px-2 py-0.5 rounded bg-gradient-to-r from-emerald-500/45 to-teal-500/45 hover:brightness-110 border border-emerald-300/50 text-[9px] font-extrabold text-white transition active:scale-95"
+              title="接続中のVOICEVOXから全キャラのセリフを一括合成し、GitHub配置用の voices.zip を作成します">
+              📦 voices.zip 一括書き出し
+            </button>
+            <label class="cursor-pointer px-2 py-0.5 rounded bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/45 text-[9px] font-extrabold text-sky-100 transition"
+              title="解凍した voices フォルダを選択してテスト再生します">
+              📂 voicesフォルダ読込
+              <input id="inputLocalVoicesDir" type="file" webkitdirectory directory multiple class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div id="vvExportProgress" class="hidden text-[9.5px] font-bold text-emerald-200 bg-emerald-950/60 border border-emerald-400/40 rounded-lg px-2 py-1"></div>
+
+        <!-- 接続診断＆解決ガイドパネル -->
+        <div id="vvDiagBox" class="hidden rounded-lg bg-slate-950/85 border border-amber-300/45 p-2 text-[9.5px] leading-relaxed text-indigo-100 flex flex-col gap-1.5">
+          <div id="vvDiagReason" class="font-bold text-amber-200">🐙 VOICEVOX 接続＆GitHub Pages 公開ガイド</div>
+          <div id="vvDiagDetail" class="text-white/90 space-y-1">
+            <div>
+              <b>① ブラウザのHTTPS制限を回避してローカル接続する（一番確実・設定変更不要）</b><br/>
+              現在このページが <code>https://</code>（GitHub Pages やプレビュー画面）で開かれている場合、ブラウザのセキュリティ仕様により手元の <code>http://127.0.0.1:50021</code> への直接通信が遮断されます。<br/>
+              下のボタンで <b><code>index.html</code></b> と <b><code>VOICEVOX連携起動.bat</code></b> を同じフォルダに保存してダブルクリックすると、<code>http://localhost:8765</code> で開き、<b>VOICEVOXの設定変更なしで即接続</b>できます！（読み込んだキャラ画像も自動でHTMLに埋め込まれます）
+            </div>
+            <div>
+              <b>② 直接CORSを許可する場合（CORS設定の場所）</b><br/>
+              VOICEVOX起動中にブラウザで <code>http://127.0.0.1:50021/setting</code> を開き、<b>CORS Policy Mode</b> を <code>all</code> に変更してVOICEVOXの「エンジン → 再起動」を押します。
+            </div>
+            <div>
+              <b>③ GitHub Pages 公開ページ上でそのまま鳴らす</b><br/>
+              ローカルで接続後に<b>「📦 voices.zip 一括書き出し」</b>を押し、解凍した <code>voices/</code> フォルダを GitHub リポジトリへアップロードしてください。
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
+            <button id="btnDownloadWinBat" type="button" class="px-2 py-1 rounded bg-emerald-500/35 hover:bg-emerald-500/55 border border-emerald-300/50 text-[9.5px] font-extrabold text-emerald-100">
+              🪟 Windows起動用(.bat)保存
+            </button>
+            <button id="btnDownloadStandalone" type="button" class="px-2 py-1 rounded bg-sky-500/35 hover:bg-sky-500/55 border border-sky-300/50 text-[9.5px] font-extrabold text-sky-100">
+              💾 index.html を保存 (画像込)
+            </button>
+          </div>
         </div>
         <div id="vvCharVoiceGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1"></div>
       </div>
@@ -836,6 +893,74 @@
         </button>
         <button id="btnResultTitle" type="button" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 font-bold text-xs text-white">
           🏠 タイトル・キャラ変更へ
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. キャラクター画像切り抜き微調整モーダル -->
+    <div id="cropEditorView" class="hidden glass-panel w-full max-w-lg rounded-3xl p-3.5 sm:p-5 flex flex-col gap-2.5 overflow-y-auto thin-scroll" style="max-height: 94vh;">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="cropEditorTitle" class="text-sm sm:text-base font-black text-amber-200">✂️ キャラクター切り抜き調整</h3>
+          <p class="text-[10px] text-indigo-100">枠をドラッグ、またはスライダーで顔の位置・大きさを調整できます</p>
+        </div>
+        <button id="btnCropCancel" type="button" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white">
+          閉じる
+        </button>
+      </div>
+
+      <!-- 5表情リアルタイムプレビュー（クリックで編集対象を選択） -->
+      <div id="cropMoodPreviewRow" class="grid grid-cols-5 gap-1.5 bg-slate-950/60 rounded-2xl p-2 border border-white/15"></div>
+
+      <!-- 元画像＋切り抜き枠キャンバス -->
+      <div class="relative w-full bg-slate-950/85 rounded-2xl border border-white/20 overflow-hidden flex items-center justify-center p-1">
+        <canvas id="cropEditorCanvas" class="max-w-full max-h-[240px] sm:max-h-[280px] touch-none cursor-move rounded-xl"></canvas>
+      </div>
+
+      <!-- 微調整モード＆スライダー -->
+      <div class="bg-white/10 rounded-2xl p-2.5 flex flex-col gap-2 text-[10px]">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1">
+            <button id="btnCropModeAll" type="button" class="px-2 py-1 rounded-lg bg-amber-500/50 border border-amber-300 font-extrabold text-white">
+              🔗 5枠まとめて調整
+            </button>
+            <button id="btnCropModeSingle" type="button" class="px-2 py-1 rounded-lg bg-white/10 border border-white/20 font-bold text-indigo-100">
+              🎯 選択枠のみ個別調整
+            </button>
+          </div>
+          <button id="btnCropAutoReset" type="button" class="px-2 py-1 rounded-lg bg-sky-500/35 hover:bg-sky-500/50 border border-sky-300/45 font-bold text-sky-100">
+            🤖 自動検出リセット
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="flex flex-col gap-0.5">
+            <div class="flex justify-between font-bold text-indigo-100">
+              <span>🔍 枠の大きさ</span>
+              <span id="cropZoomVal">100%</span>
+            </div>
+            <input id="cropZoomSlider" type="range" min="15" max="100" value="35" class="w-full accent-amber-400" />
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <div class="flex justify-between font-bold text-indigo-100">
+              <span>↕ 上下位置</span>
+              <span id="cropYVal">30%</span>
+            </div>
+            <input id="cropYSlider" type="range" min="0" max="100" value="30" class="w-full accent-pink-400" />
+          </label>
+          <label id="cropSpacingWrap" class="flex flex-col gap-0.5">
+            <div class="flex justify-between font-bold text-indigo-100">
+              <span>↔ 5枠の横間隔</span>
+              <span id="cropSpacingVal">20%</span>
+            </div>
+            <input id="cropSpacingSlider" type="range" min="8" max="25" step="0.5" value="20" class="w-full accent-sky-400" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnCropApply" type="button" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:brightness-110 font-black text-sm text-white shadow-lg border border-white/40 transition active:scale-98">
+          ✅ この切り抜きで保存
         </button>
       </div>
     </div>
@@ -1155,12 +1280,1037 @@
     }
 
     // =========================================================
-    // 3. 設定シート画像切り抜き＆永続保存・アバター生成
+    // 3. キャラクター画像切り抜き＆二重永続保存（IndexedDB + localStorage + HTML埋込対応）
     // =========================================================
     const portraitStorage = (() => {
       const DB_NAME = 'PuyoPopPortraitsDB_v1';
       const STORE_NAME = 'sheets';
+      const LS_KEY = 'PuyoPopPortraitsLS_v1';
       const portraits = {};
+      const rawSheetCache = {};
+
+      // 1) 単体HTML埋め込みデータがあれば最優先でロード
+      if (window.__EMBEDDED_PORTRAITS__ && typeof window.__EMBEDDED_PORTRAITS__ === 'object') {
+        for (const [k, v] of Object.entries(window.__EMBEDDED_PORTRAITS__)) {
+          if (v && typeof v === 'object') portraits[k] = v;
+        }
+      }
+
+      // 2) localStorage から即座に同期復元（起動直後から描画可能にする）
+      try {
+        const rawLs = localStorage.getItem(LS_KEY);
+        if (rawLs) {
+          const parsed = JSON.parse(rawLs);
+          if (parsed && typeof parsed === 'object') {
+            for (const [k, v] of Object.entries(parsed)) {
+              if (v && typeof v === 'object') portraits[k] = v;
+            }
+          }
+        }
+      } catch (_) {}
+
+      function syncToLocalStorage() {
+        try {
+          if (Object.keys(portraits).length === 0) {
+            localStorage.removeItem(LS_KEY);
+          } else {
+            localStorage.setItem(LS_KEY, JSON.stringify(portraits));
+          }
+        } catch (_) {}
+      }
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('No IndexedDB'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, 2);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+            if (!db.objectStoreNames.contains('rawSheets')) {
+              db.createObjectStore('rawSheets');
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function loadAll() {
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction([STORE_NAME, 'rawSheets'], 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const rawStore = tx.objectStore('rawSheets');
+            const req = store.getAllKeys();
+            req.onsuccess = () => {
+              const keys = req.result || [];
+              if (keys.length === 0) {
+                for (const [k, v] of Object.entries(portraits)) {
+                  saveCharPortraits(k, v).catch(() => {});
+                }
+                resolve();
+                return;
+              }
+              let pending = keys.length;
+              for (const k of keys) {
+                const g = store.get(k);
+                g.onsuccess = () => {
+                  if (g.result) portraits[k] = g.result;
+                  const rg = rawStore.get(k);
+                  rg.onsuccess = () => {
+                    if (rg.result) rawSheetCache[k] = rg.result;
+                    if (--pending === 0) {
+                      syncToLocalStorage();
+                      resolve();
+                    }
+                  };
+                  rg.onerror = () => {
+                    if (--pending === 0) {
+                      syncToLocalStorage();
+                      resolve();
+                    }
+                  };
+                };
+                g.onerror = () => {
+                  if (--pending === 0) resolve();
+                };
+              }
+            };
+            req.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function saveCharPortraits(charId, moodMap, rawMeta = null) {
+        portraits[charId] = moodMap;
+        if (rawMeta) {
+          rawSheetCache[charId] = rawMeta;
+        }
+        syncToLocalStorage();
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction([STORE_NAME, 'rawSheets'], 'readwrite');
+            tx.objectStore(STORE_NAME).put(moodMap, charId);
+            if (rawMeta) {
+              tx.objectStore('rawSheets').put(rawMeta, charId);
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function removeCharPortraits(charId) {
+        delete portraits[charId];
+        delete rawSheetCache[charId];
+        syncToLocalStorage();
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction([STORE_NAME, 'rawSheets'], 'readwrite');
+            tx.objectStore(STORE_NAME).delete(charId);
+            tx.objectStore('rawSheets').delete(charId);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function clearAll() {
+        for (const k of Object.keys(portraits)) {
+          delete portraits[k];
+        }
+        for (const k of Object.keys(rawSheetCache)) {
+          delete rawSheetCache[k];
+        }
+        syncToLocalStorage();
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction([STORE_NAME, 'rawSheets'], 'readwrite');
+            tx.objectStore(STORE_NAME).clear();
+            tx.objectStore('rawSheets').clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      function hasChar(charId) {
+        return !!(portraits[charId] && portraits[charId].normal);
+      }
+
+      function hasAny() {
+        return Object.keys(portraits).length > 0;
+      }
+
+      return { portraits, rawSheetCache, loadAll, saveCharPortraits, removeCharPortraits, clearAll, hasChar, hasAny };
+    })();
+
+    function encodeOptimizedPortraitDataUrl(canvas) {
+      try {
+        const webp = canvas.toDataURL('image/webp', 0.90);
+        if (webp && webp.startsWith('data:image/webp')) {
+          return webp;
+        }
+      } catch (_) {}
+      return canvas.toDataURL('image/png');
+    }
+
+    // =========================================================
+    // キャラクター設定シート（右側5円形アイコン）＆一般画像自動検出・切り抜き
+    // =========================================================
+    function detectSpecSheetRightFiveCircles(img) {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const ratio = w / Math.max(1, h);
+      if (ratio < 0.80 || ratio > 1.28) return null;
+
+      const sampleScale = Math.min(1, 500 / Math.max(w, h));
+      const sw = Math.max(40, Math.round(w * sampleScale));
+      const sh = Math.max(40, Math.round(h * sampleScale));
+
+      const cvs = document.createElement('canvas');
+      cvs.width = sw;
+      cvs.height = sh;
+      const ctx = cvs.getContext('2d');
+      ctx.drawImage(img, 0, 0, sw, sh);
+
+      let data;
+      try {
+        data = ctx.getImageData(0, 0, sw, sh).data;
+      } catch (_) {
+        return null;
+      }
+
+      // カード内側の背景余白（x=0.47, y=0.50付近）から背景色を取得
+      const bgSampleX = Math.round(sw * 0.47);
+      const bgSampleY = Math.round(sh * 0.50);
+      const bgIdx = (bgSampleY * sw + bgSampleX) * 4;
+      const cardR = data[bgIdx];
+      const cardG = data[bgIdx + 1];
+      const cardB = data[bgIdx + 2];
+
+      // 5つの表情円中心座標（通常 / 2連鎖〜 / ピンチ / 勝利 / 敗北）
+      const circleSpecs = [
+        { cx: 0.594, cy: 0.277 },
+        { cx: 0.834, cy: 0.277 },
+        { cx: 0.714, cy: 0.533 },
+        { cx: 0.594, cy: 0.789 },
+        { cx: 0.834, cy: 0.789 }
+      ];
+
+      const radPx = Math.max(6, Math.round(sw * 0.088));
+      let matchedCircles = 0;
+
+      for (const spec of circleSpecs) {
+        const pxCenter = Math.round(spec.cx * sw);
+        const pyCenter = Math.round(spec.cy * sh);
+        let total = 0;
+        let fgCount = 0;
+
+        for (let dy = -radPx; dy <= radPx; dy += 2) {
+          for (let dx = -radPx; dx <= radPx; dx += 2) {
+            if (dx * dx + dy * dy > radPx * radPx) continue;
+            const xx = pxCenter + dx;
+            const yy = pyCenter + dy;
+            if (xx < 0 || xx >= sw || yy < 0 || yy >= sh) continue;
+            total++;
+            const idx = (yy * sw + xx) * 4;
+            const dr = data[idx] - cardR;
+            const dg = data[idx + 1] - cardG;
+            const db = data[idx + 2] - cardB;
+            if (dr * dr + dg * dg + db * db > 900) {
+              fgCount++;
+            }
+          }
+        }
+        if (total > 0 && fgCount / total >= 0.32) {
+          matchedCircles++;
+        }
+      }
+
+      if (matchedCircles < 4) return null;
+
+      // 外周枠線の内側を綺麗に丸く切り抜くサイズ
+      const sizePx = Math.min(w, h) * 0.188;
+      return circleSpecs.map(s => ({
+        cx: s.cx,
+        cy: s.cy,
+        sizePx,
+        isCircle: true
+      }));
+    }
+
+    function autoDetectPortraitBoxes(img) {
+      const sheetCircles = detectSpecSheetRightFiveCircles(img);
+      if (sheetCircles) return sheetCircles;
+
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const sampleScale = Math.min(1, 900 / Math.max(w, h));
+      const sw = Math.max(20, Math.round(w * sampleScale));
+      const sh = Math.max(20, Math.round(h * sampleScale));
+
+      const cvs = document.createElement('canvas');
+      cvs.width = sw;
+      cvs.height = sh;
+      const ctx = cvs.getContext('2d');
+      ctx.drawImage(img, 0, 0, sw, sh);
+
+      let imgData;
+      try {
+        imgData = ctx.getImageData(0, 0, sw, sh).data;
+      } catch (_) {
+        imgData = null;
+      }
+
+      const isMultiSheet = w >= h * 1.35;
+
+      if (!imgData) {
+        if (isMultiSheet) {
+          const boxSize = Math.min(w / 5, h) * 0.92;
+          return Array.from({ length: 5 }, (_, i) => ({
+            cx: (i + 0.5) / 5,
+            cy: 0.34,
+            sizePx: boxSize
+          }));
+        }
+        const boxSize = Math.min(w, h) * 0.85;
+        return Array.from({ length: 5 }, () => ({
+          cx: 0.5,
+          cy: 0.32,
+          sizePx: boxSize
+        }));
+      }
+
+      const corners = [
+        0,
+        (sw - 1) * 4,
+        ((sh - 1) * sw) * 4,
+        ((sh - 1) * sw + (sw - 1)) * 4
+      ];
+      let bgR = 255, bgG = 255, bgB = 255, transparentCount = 0;
+      for (const idx of corners) {
+        if (imgData[idx + 3] < 40) transparentCount++;
+      }
+      const useAlphaBg = transparentCount >= 2;
+      if (!useAlphaBg) {
+        bgR = Math.round(corners.reduce((s, idx) => s + imgData[idx], 0) / 4);
+        bgG = Math.round(corners.reduce((s, idx) => s + imgData[idx + 1], 0) / 4);
+        bgB = Math.round(corners.reduce((s, idx) => s + imgData[idx + 2], 0) / 4);
+      }
+
+      const isFg = (x, y) => {
+        const idx = (y * sw + x) * 4;
+        const a = imgData[idx + 3];
+        if (a < 35) return false;
+        if (useAlphaBg) return true;
+        const dr = imgData[idx] - bgR;
+        const dg = imgData[idx + 1] - bgG;
+        const db = imgData[idx + 2] - bgB;
+        return (dr * dr + dg * dg + db * db) > 1350;
+      };
+
+      const colCounts = new Float32Array(sw);
+      for (let x = 0; x < sw; x++) {
+        let cnt = 0;
+        for (let y = 0; y < sh; y++) {
+          if (isFg(x, y)) cnt++;
+        }
+        colCounts[x] = cnt;
+      }
+
+      const smooth = new Float32Array(sw);
+      const rad = Math.max(2, Math.round(sw * 0.008));
+      for (let x = 0; x < sw; x++) {
+        let sum = 0, n = 0;
+        for (let k = -rad; k <= rad; k++) {
+          const xx = x + k;
+          if (xx >= 0 && xx < sw) {
+            sum += colCounts[xx];
+            n++;
+          }
+        }
+        smooth[x] = sum / n;
+      }
+
+      const threshold = Math.max(2, sh * 0.04);
+      const segments = [];
+      let inSeg = false;
+      let segStart = 0;
+      for (let x = 0; x < sw; x++) {
+        if (smooth[x] >= threshold && !inSeg) {
+          inSeg = true;
+          segStart = x;
+        } else if ((smooth[x] < threshold || x === sw - 1) && inSeg) {
+          inSeg = false;
+          const segEnd = x === sw - 1 ? sw : x;
+          if (segEnd - segStart >= sw * 0.04) {
+            segments.push({ x0: segStart, x1: segEnd });
+          }
+        }
+      }
+
+      const analyzeBoxInRange = (rx0, rx1) => {
+        let yTop = sh, yBot = 0, fgFound = false;
+        let weightedX = 0, totalW = 0;
+        for (let y = 0; y < sh; y++) {
+          let rowFg = 0;
+          for (let x = rx0; x < rx1; x++) {
+            if (isFg(x, y)) {
+              rowFg++;
+              if (y < sh * 0.65) {
+                weightedX += x;
+                totalW++;
+              }
+            }
+          }
+          if (rowFg >= Math.max(1, (rx1 - rx0) * 0.05)) {
+            if (!fgFound) {
+              yTop = y;
+              fgFound = true;
+            }
+            yBot = y;
+          }
+        }
+        if (!fgFound) {
+          yTop = Math.round(sh * 0.1);
+          yBot = Math.round(sh * 0.9);
+        }
+        const segW = (rx1 - rx0) / sampleScale;
+        const segH = Math.max(10, (yBot - yTop) / sampleScale);
+        const topOrig = yTop / sampleScale;
+        const centerXOrig = totalW > 0
+          ? (weightedX / totalW) / sampleScale
+          : ((rx0 + rx1) * 0.5) / sampleScale;
+
+        let sizePx;
+        let cyOrig;
+        if (segH > segW * 1.32) {
+          sizePx = Math.min(w, Math.max(segW * 1.06, segH * 0.44));
+          cyOrig = topOrig + sizePx * 0.48;
+        } else {
+          sizePx = Math.min(w, h, Math.max(segW, segH) * 1.04);
+          cyOrig = topOrig + segH * 0.48;
+        }
+        return {
+          cx: Math.max(0.05, Math.min(0.95, centerXOrig / w)),
+          cy: Math.max(0.05, Math.min(0.95, cyOrig / h)),
+          sizePx: Math.max(24, Math.min(Math.min(w, h), sizePx))
+        };
+      };
+
+      if (isMultiSheet) {
+        if (segments.length === 5) {
+          return segments.map(seg => analyzeBoxInRange(seg.x0, seg.x1));
+        }
+        const minX = segments.length > 0 ? segments[0].x0 : 0;
+        const maxX = segments.length > 0 ? segments[segments.length - 1].x1 : sw;
+        const span = maxX - minX;
+        return Array.from({ length: 5 }, (_, i) => {
+          const sx0 = Math.round(minX + (span * i) / 5);
+          const sx1 = Math.round(minX + (span * (i + 1)) / 5);
+          return analyzeBoxInRange(sx0, sx1);
+        });
+      }
+
+      const rx0 = segments.length > 0 ? segments[0].x0 : 0;
+      const rx1 = segments.length > 0 ? segments[segments.length - 1].x1 : sw;
+      const singleBox = analyzeBoxInRange(rx0, rx1);
+      return Array.from({ length: 5 }, () => ({ ...singleBox }));
+    }
+
+    const cropEditor = (() => {
+      const MOODS = ['normal', 'happy', 'panic', 'win', 'lose'];
+      const MOOD_LABELS = ['通常', '喜び', 'ピンチ', '勝利', '敗北'];
+      const BOX_COLORS = ['#38bdf8', '#facc15', '#f43f5e', '#4ade80', '#c084fc'];
+
+      let targetCharId = 'luna';
+      let currentImg = null;
+      let rawDataUrl = '';
+      let boxes = [];
+      let selectedIdx = 0;
+      let editMode = 'all';
+      let draggingIdx = -1;
+      let dragStartMouse = { x: 0, y: 0 };
+      let dragStartBoxes = [];
+
+      function renderCroppedMoodMap(img, boxList) {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const outSize = 180;
+        const moodMap = {};
+
+        for (let i = 0; i < 5; i++) {
+          const b = boxList[i] || boxList[0];
+          const half = b.sizePx * 0.5;
+          const sx = Math.max(0, Math.min(w - b.sizePx, b.cx * w - half));
+          const sy = Math.max(0, Math.min(h - b.sizePx, b.cy * h - half));
+
+          const cvs = document.createElement('canvas');
+          cvs.width = outSize;
+          cvs.height = outSize;
+          const ctx = cvs.getContext('2d');
+          ctx.clearRect(0, 0, outSize, outSize);
+          if (b.isCircle) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(outSize * 0.5, outSize * 0.5, outSize * 0.5, 0, Math.PI * 2);
+            ctx.clip();
+          }
+          ctx.drawImage(img, sx, sy, b.sizePx, b.sizePx, 0, 0, outSize, outSize);
+          if (b.isCircle) {
+            ctx.restore();
+          }
+          moodMap[MOODS[i]] = encodeOptimizedPortraitDataUrl(cvs);
+        }
+        return moodMap;
+      }
+
+      function syncSlidersFromState() {
+        if (!currentImg || boxes.length === 0) return;
+        const w = currentImg.naturalWidth || currentImg.width;
+        const h = currentImg.naturalHeight || currentImg.height;
+        const minDim = Math.min(w, h);
+        const refBox = boxes[selectedIdx] || boxes[0];
+
+        const sizePct = Math.round((refBox.sizePx / minDim) * 100);
+        const yPct = Math.round(refBox.cy * 100);
+        const spacingPct = boxes.length >= 2
+          ? Math.round(Math.abs(boxes[1].cx - boxes[0].cx) * 1000) / 10
+          : 20;
+
+        const zSlider = document.getElementById('cropZoomSlider');
+        const ySlider = document.getElementById('cropYSlider');
+        const sSlider = document.getElementById('cropSpacingSlider');
+        const zVal = document.getElementById('cropZoomVal');
+        const yVal = document.getElementById('cropYVal');
+        const sVal = document.getElementById('cropSpacingVal');
+        const sWrap = document.getElementById('cropSpacingWrap');
+
+        if (zSlider) zSlider.value = Math.max(15, Math.min(100, sizePct));
+        if (ySlider) ySlider.value = Math.max(0, Math.min(100, yPct));
+        if (sSlider) sSlider.value = Math.max(8, Math.min(25, spacingPct));
+        if (zVal) zVal.textContent = `${sizePct}%`;
+        if (yVal) yVal.textContent = `${yPct}%`;
+        if (sVal) sVal.textContent = `${spacingPct}%`;
+        if (sWrap) sWrap.classList.toggle('opacity-40', editMode === 'single');
+      }
+
+      function renderEditorCanvasAndPreviews() {
+        if (!currentImg) return;
+        const cvs = document.getElementById('cropEditorCanvas');
+        const previewRow = document.getElementById('cropMoodPreviewRow');
+        const w = currentImg.naturalWidth || currentImg.width;
+        const h = currentImg.naturalHeight || currentImg.height;
+
+        if (previewRow) {
+          const moodMap = renderCroppedMoodMap(currentImg, boxes);
+          previewRow.innerHTML = '';
+          for (let i = 0; i < 5; i++) {
+            const isSel = i === selectedIdx;
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = `flex flex-col items-center gap-1 p-1 rounded-xl border transition ${
+              isSel
+                ? 'bg-white/20 border-amber-300 scale-[1.04] shadow'
+                : 'bg-white/5 border-white/15 opacity-85 hover:opacity-100'
+            }`;
+            item.innerHTML = `
+              <div class="w-11 h-11 sm:w-13 sm:h-13 rounded-full overflow-hidden bg-slate-900 border-2" style="border-color: ${BOX_COLORS[i]}">
+                <img src="${moodMap[MOODS[i]]}" alt="${MOOD_LABELS[i]}" class="w-full h-full object-cover" />
+              </div>
+              <span class="text-[9px] font-black text-white">${MOOD_LABELS[i]}</span>
+            `;
+            item.addEventListener('click', () => {
+              selectedIdx = i;
+              syncSlidersFromState();
+              renderEditorCanvasAndPreviews();
+            });
+            previewRow.appendChild(item);
+          }
+        }
+
+        if (!cvs) return;
+        const maxDisplayW = 460;
+        const maxDisplayH = 260;
+        const scale = Math.min(maxDisplayW / w, maxDisplayH / h, 1);
+        cvs.width = Math.round(w * scale);
+        cvs.height = Math.round(h * scale);
+
+        const ctx = cvs.getContext('2d');
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        ctx.drawImage(currentImg, 0, 0, cvs.width, cvs.height);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+        for (let i = 0; i < 5; i++) {
+          const b = boxes[i];
+          const half = b.sizePx * 0.5;
+          const sx = Math.max(0, Math.min(w - b.sizePx, b.cx * w - half)) * scale;
+          const sy = Math.max(0, Math.min(h - b.sizePx, b.cy * h - half)) * scale;
+          const sSize = b.sizePx * scale;
+          const isSel = i === selectedIdx;
+
+          ctx.save();
+          ctx.beginPath();
+          if (b.isCircle) {
+            ctx.arc(sx + sSize * 0.5, sy + sSize * 0.5, sSize * 0.5, 0, Math.PI * 2);
+          } else {
+            ctx.rect(sx, sy, sSize, sSize);
+          }
+          ctx.clip();
+          ctx.drawImage(currentImg, 0, 0, cvs.width, cvs.height);
+          ctx.restore();
+
+          ctx.strokeStyle = isSel ? '#fef08a' : BOX_COLORS[i];
+          ctx.lineWidth = isSel ? 2.6 : 1.6;
+          if (b.isCircle) {
+            ctx.beginPath();
+            ctx.arc(sx + sSize * 0.5, sy + sSize * 0.5, sSize * 0.5, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.strokeRect(sx, sy, sSize, sSize);
+          }
+
+          ctx.fillStyle = isSel ? '#f59e0b' : BOX_COLORS[i];
+          ctx.fillRect(sx, Math.max(0, sy - 14), 30, 14);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.fillText(MOOD_LABELS[i], sx + 3, Math.max(10, sy - 4));
+        }
+      }
+
+      function setEditMode(mode) {
+        editMode = mode;
+        const allBtn = document.getElementById('btnCropModeAll');
+        const singleBtn = document.getElementById('btnCropModeSingle');
+        if (allBtn) {
+          allBtn.className = mode === 'all'
+            ? 'px-2 py-1 rounded-lg bg-amber-500/50 border border-amber-300 font-extrabold text-white'
+            : 'px-2 py-1 rounded-lg bg-white/10 border border-white/20 font-bold text-indigo-100';
+        }
+        if (singleBtn) {
+          singleBtn.className = mode === 'single'
+            ? 'px-2 py-1 rounded-lg bg-amber-500/50 border border-amber-300 font-extrabold text-white'
+            : 'px-2 py-1 rounded-lg bg-white/10 border border-white/20 font-bold text-indigo-100';
+        }
+        syncSlidersFromState();
+      }
+
+      function openWithImage(charId, img, dataUrl, savedBoxes = null) {
+        targetCharId = charId;
+        currentImg = img;
+        rawDataUrl = dataUrl;
+        selectedIdx = 0;
+        boxes = savedBoxes && savedBoxes.length === 5
+          ? savedBoxes.map(b => ({ ...b }))
+          : autoDetectPortraitBoxes(img);
+
+        const ch = CHARACTERS[charId] || CHARACTERS.luna;
+        const titleEl = document.getElementById('cropEditorTitle');
+        if (titleEl) {
+          titleEl.textContent = `✂️ ${ch.name} の切り抜き調整`;
+        }
+
+        setEditMode('all');
+        syncSlidersFromState();
+        renderEditorCanvasAndPreviews();
+        match.showModal('cropEditorView');
+      }
+
+      function openForCharFromSaved(charId) {
+        const meta = portraitStorage.rawSheetCache[charId];
+        if (!meta || !meta.dataUrl) return;
+        const img = new Image();
+        img.onload = () => {
+          openWithImage(charId, img, meta.dataUrl, meta.boxes || null);
+        };
+        img.src = meta.dataUrl;
+      }
+
+      function bindEditorEvents() {
+        const cvs = document.getElementById('cropEditorCanvas');
+        const zSlider = document.getElementById('cropZoomSlider');
+        const ySlider = document.getElementById('cropYSlider');
+        const sSlider = document.getElementById('cropSpacingSlider');
+        const btnAll = document.getElementById('btnCropModeAll');
+        const btnSingle = document.getElementById('btnCropModeSingle');
+        const btnAuto = document.getElementById('btnCropAutoReset');
+        const btnCancel = document.getElementById('btnCropCancel');
+        const btnApply = document.getElementById('btnCropApply');
+
+        if (btnAll) btnAll.addEventListener('click', () => setEditMode('all'));
+        if (btnSingle) btnSingle.addEventListener('click', () => setEditMode('single'));
+
+        if (btnAuto) {
+          btnAuto.addEventListener('click', () => {
+            if (!currentImg) return;
+            boxes = autoDetectPortraitBoxes(currentImg);
+            syncSlidersFromState();
+            renderEditorCanvasAndPreviews();
+          });
+        }
+
+        if (zSlider) {
+          zSlider.addEventListener('input', (e) => {
+            if (!currentImg) return;
+            const w = currentImg.naturalWidth || currentImg.width;
+            const h = currentImg.naturalHeight || currentImg.height;
+            const pct = Number(e.target.value);
+            const newSize = (Math.min(w, h) * pct) / 100;
+            if (editMode === 'all') {
+              for (const b of boxes) b.sizePx = newSize;
+            } else {
+              boxes[selectedIdx].sizePx = newSize;
+            }
+            syncSlidersFromState();
+            renderEditorCanvasAndPreviews();
+          });
+        }
+
+        if (ySlider) {
+          ySlider.addEventListener('input', (e) => {
+            const newCy = Number(e.target.value) / 100;
+            if (editMode === 'all') {
+              for (const b of boxes) b.cy = newCy;
+            } else {
+              boxes[selectedIdx].cy = newCy;
+            }
+            syncSlidersFromState();
+            renderEditorCanvasAndPreviews();
+          });
+        }
+
+        if (sSlider) {
+          sSlider.addEventListener('input', (e) => {
+            const step = Number(e.target.value) / 100;
+            const centerCx = boxes[2] ? boxes[2].cx : 0.5;
+            for (let i = 0; i < 5; i++) {
+              boxes[i].cx = Math.max(0.05, Math.min(0.95, centerCx + (i - 2) * step));
+            }
+            syncSlidersFromState();
+            renderEditorCanvasAndPreviews();
+          });
+        }
+
+        if (cvs) {
+          cvs.addEventListener('pointerdown', (e) => {
+            if (!currentImg) return;
+            e.preventDefault();
+            const rect = cvs.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+
+            let bestIdx = selectedIdx;
+            let bestDist = Infinity;
+            for (let i = 0; i < 5; i++) {
+              const d = Math.hypot(boxes[i].cx - px, boxes[i].cy - py);
+              if (d < bestDist) {
+                bestDist = d;
+                bestIdx = i;
+              }
+            }
+            selectedIdx = bestIdx;
+            draggingIdx = bestIdx;
+            dragStartMouse = { x: px, y: py };
+            dragStartBoxes = boxes.map(b => ({ ...b }));
+            try { cvs.setPointerCapture(e.pointerId); } catch (_) {}
+            syncSlidersFromState();
+            renderEditorCanvasAndPreviews();
+          });
+
+          cvs.addEventListener('pointermove', (e) => {
+            if (draggingIdx < 0 || !currentImg) return;
+            e.preventDefault();
+            const rect = cvs.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            const dx = px - dragStartMouse.x;
+            const dy = py - dragStartMouse.y;
+
+            if (editMode === 'all') {
+              for (let i = 0; i < 5; i++) {
+                boxes[i].cx = Math.max(0.03, Math.min(0.97, dragStartBoxes[i].cx + dx));
+                boxes[i].cy = Math.max(0.03, Math.min(0.97, dragStartBoxes[i].cy + dy));
+              }
+            } else {
+              boxes[draggingIdx].cx = Math.max(0.03, Math.min(0.97, dragStartBoxes[draggingIdx].cx + dx));
+              boxes[draggingIdx].cy = Math.max(0.03, Math.min(0.97, dragStartBoxes[draggingIdx].cy + dy));
+            }
+            syncSlidersFromState();
+            renderEditorCanvasAndPreviews();
+          });
+
+          const endDrag = () => { draggingIdx = -1; };
+          cvs.addEventListener('pointerup', endDrag);
+          cvs.addEventListener('pointercancel', endDrag);
+        }
+
+        if (btnCancel) {
+          btnCancel.addEventListener('click', () => {
+            match.showModal('startView');
+          });
+        }
+
+        if (btnApply) {
+          btnApply.addEventListener('click', async () => {
+            if (!currentImg) return;
+            const moodMap = renderCroppedMoodMap(currentImg, boxes);
+
+            const w = currentImg.naturalWidth || currentImg.width;
+            const h = currentImg.naturalHeight || currentImg.height;
+            const saveScale = Math.min(1, 1000 / Math.max(w, h));
+            const rawCvs = document.createElement('canvas');
+            rawCvs.width = Math.round(w * saveScale);
+            rawCvs.height = Math.round(h * saveScale);
+            rawCvs.getContext('2d').drawImage(currentImg, 0, 0, rawCvs.width, rawCvs.height);
+            const compactRawUrl = encodeOptimizedPortraitDataUrl(rawCvs);
+
+            const scaledBoxes = boxes.map(b => ({
+              cx: b.cx,
+              cy: b.cy,
+              sizePx: b.sizePx * saveScale,
+              isCircle: !!b.isCircle
+            }));
+
+            await portraitStorage.saveCharPortraits(targetCharId, moodMap, {
+              dataUrl: compactRawUrl,
+              boxes: scaledBoxes
+            });
+
+            renderSheetUploadButtons();
+            match.renderCharSelectors();
+            playerBoard.setAvatarMood('normal', true);
+            cpuBoard.setAvatarMood('normal', true);
+            match.showModal('startView');
+          });
+        }
+      }
+
+      return { openWithImage, openForCharFromSaved, bindEditorEvents };
+    })();
+
+    function renderSheetUploadButtons() {
+      const grid = document.getElementById('sheetButtonGrid');
+      const statusEl = document.getElementById('sheetLoadStatus');
+      const clearBtn = document.getElementById('btnClearSheets');
+
+      const loadedChars = CHARACTER_LIST.filter(ch => portraitStorage.hasChar(ch.id));
+      if (statusEl) {
+        statusEl.textContent = loadedChars.length > 0
+          ? `保存済: ${loadedChars.map(c => c.name).join('・')}`
+          : '未読込';
+        statusEl.className = loadedChars.length > 0
+          ? 'text-[9px] font-bold text-emerald-200 truncate'
+          : 'text-[9px] text-indigo-200/80';
+      }
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', loadedChars.length === 0);
+      }
+
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const colorStyles = {
+        luna:   'bg-pink-500/25 hover:bg-pink-500/40 border-pink-300/40 text-pink-100',
+        ignis:  'bg-orange-500/25 hover:bg-orange-500/40 border-orange-300/40 text-orange-100',
+        mint:   'bg-emerald-500/25 hover:bg-emerald-500/40 border-emerald-300/40 text-emerald-100',
+        nova:   'bg-sky-500/25 hover:bg-sky-500/40 border-sky-300/40 text-sky-100',
+        pico:   'bg-amber-500/25 hover:bg-amber-500/40 border-amber-300/40 text-amber-100',
+        xenon:  'bg-purple-500/25 hover:bg-purple-500/40 border-purple-300/40 text-purple-100'
+      };
+
+      for (const ch of CHARACTER_LIST) {
+        const isSaved = portraitStorage.hasChar(ch.id);
+        const hasRaw = !!(portraitStorage.rawSheetCache[ch.id] && portraitStorage.rawSheetCache[ch.id].dataUrl);
+        const savedThumb = isSaved ? portraitStorage.portraits[ch.id].normal : null;
+        const wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-0.5 min-w-0';
+
+        const label = document.createElement('label');
+        label.className = `flex-1 min-w-0 cursor-pointer py-1 px-1.5 rounded-lg border text-[10px] font-bold flex items-center justify-center gap-1 truncate transition ${
+          isSaved
+            ? 'bg-emerald-500/30 hover:bg-emerald-500/45 border-emerald-300/65 text-white shadow-sm'
+            : (colorStyles[ch.id] || 'bg-white/15 border-white/25 text-white')
+        }`;
+        label.title = isSaved
+          ? `${ch.name}（ブラウザに保存済・クリックで画像変更）`
+          : `${ch.name}の設定シート/アイコン画像を読み込んで切り抜き保存`;
+
+        label.innerHTML = isSaved
+          ? `<img src="${savedThumb}" alt="${ch.name}" class="w-4 h-4 rounded-full object-cover border border-white/70 shrink-0" /><span class="truncate">✅ ${ch.name}</span>`
+          : `<span class="truncate">📁 ${ch.name}</span>`;
+
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.className = 'hidden';
+        input.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            loadSheetFromFile(ch.id, file);
+          }
+          e.target.value = '';
+        });
+
+        label.appendChild(input);
+        wrap.appendChild(label);
+
+        if (isSaved && hasRaw) {
+          const cropBtn = document.createElement('button');
+          cropBtn.type = 'button';
+          cropBtn.className = 'px-1.5 py-1 rounded-lg bg-amber-500/40 hover:bg-amber-500/65 border border-amber-300/50 text-[9px] font-black text-amber-100 shrink-0 transition';
+          cropBtn.title = `${ch.name}の切り抜き位置を微調整`;
+          cropBtn.textContent = '✂️';
+          cropBtn.addEventListener('click', () => {
+            cropEditor.openForCharFromSaved(ch.id);
+          });
+          wrap.appendChild(cropBtn);
+        }
+
+        if (isSaved) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-1.5 py-1 rounded-lg bg-rose-500/40 hover:bg-rose-500/65 border border-rose-300/45 text-[9px] font-black text-rose-100 shrink-0 transition';
+          delBtn.title = `${ch.name}の保存画像を削除`;
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', async () => {
+            await portraitStorage.removeCharPortraits(ch.id);
+            renderSheetUploadButtons();
+            if (typeof match !== 'undefined' && match.renderCharSelectors) {
+              match.renderCharSelectors();
+            }
+            if (typeof playerBoard !== 'undefined') playerBoard.setAvatarMood('normal', true);
+            if (typeof cpuBoard !== 'undefined') cpuBoard.setAvatarMood('normal', true);
+          });
+          wrap.appendChild(delBtn);
+        }
+
+        grid.appendChild(wrap);
+      }
+    }
+
+    function updateSheetLoadStatus() {
+      renderSheetUploadButtons();
+    }
+
+    function createImmediateFiveSplitBoxes(w, h, img = null) {
+      if (img) {
+        const sheetCircles = detectSpecSheetRightFiveCircles(img);
+        if (sheetCircles) return sheetCircles;
+      }
+      if (w >= h * 1.45) {
+        const cellW = w / 5;
+        const sizePx = Math.min(cellW, h);
+        return Array.from({ length: 5 }, (_, i) => ({
+          cx: (i + 0.5) / 5,
+          cy: 0.5,
+          sizePx
+        }));
+      } else if (h > w * 1.35) {
+        const sizePx = w;
+        return Array.from({ length: 5 }, () => ({
+          cx: 0.5,
+          cy: Math.min(0.5, (w * 0.52) / h),
+          sizePx
+        }));
+      } else {
+        const sizePx = Math.min(w, h);
+        return Array.from({ length: 5 }, () => ({
+          cx: 0.5,
+          cy: 0.5,
+          sizePx
+        }));
+      }
+    }
+
+    function loadSheetFromFile(charId, file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const img = new Image();
+        img.onload = async () => {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return;
+
+          const boxes = createImmediateFiveSplitBoxes(w, h, img);
+          const outSize = 180;
+          const moods = ['normal', 'happy', 'panic', 'win', 'lose'];
+          const moodMap = {};
+
+          for (let i = 0; i < 5; i++) {
+            const b = boxes[i];
+            const half = b.sizePx * 0.5;
+            const sx = Math.max(0, Math.min(w - b.sizePx, b.cx * w - half));
+            const sy = Math.max(0, Math.min(h - b.sizePx, b.cy * h - half));
+
+            const cvs = document.createElement('canvas');
+            cvs.width = outSize;
+            cvs.height = outSize;
+            const ctx = cvs.getContext('2d');
+            ctx.clearRect(0, 0, outSize, outSize);
+            if (b.isCircle) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(outSize * 0.5, outSize * 0.5, outSize * 0.5, 0, Math.PI * 2);
+              ctx.clip();
+            }
+            ctx.drawImage(img, sx, sy, b.sizePx, b.sizePx, 0, 0, outSize, outSize);
+            if (b.isCircle) {
+              ctx.restore();
+            }
+            moodMap[moods[i]] = encodeOptimizedPortraitDataUrl(cvs);
+          }
+
+          const saveScale = Math.min(1, 1000 / Math.max(w, h));
+          const rawCvs = document.createElement('canvas');
+          rawCvs.width = Math.round(w * saveScale);
+          rawCvs.height = Math.round(h * saveScale);
+          rawCvs.getContext('2d').drawImage(img, 0, 0, rawCvs.width, rawCvs.height);
+          const compactRawUrl = encodeOptimizedPortraitDataUrl(rawCvs);
+
+          const scaledBoxes = boxes.map(b => ({
+            cx: b.cx,
+            cy: b.cy,
+            sizePx: b.sizePx * saveScale,
+            isCircle: !!b.isCircle
+          }));
+
+          await portraitStorage.saveCharPortraits(charId, moodMap, {
+            dataUrl: compactRawUrl,
+            boxes: scaledBoxes
+          });
+
+          renderSheetUploadButtons();
+          if (typeof match !== 'undefined' && match.renderCharSelectors) {
+            match.renderCharSelectors();
+          }
+          if (typeof playerBoard !== 'undefined') playerBoard.setAvatarMood('normal', true);
+          if (typeof cpuBoard !== 'undefined') cpuBoard.setAvatarMood('normal', true);
+          soundEngine.speakCharacter(charId, 'select');
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================
+    // 3.5 BGMファイルのIndexedDB永続保存ストレージ
+    // =========================================================
+    const bgmStorage = (() => {
+      const DB_NAME = 'PuyoPopBgmDB_v1';
+      const STORE_NAME = 'bgmSlots';
 
       function openDB() {
         return new Promise((resolve, reject) => {
@@ -1180,7 +2330,48 @@
         });
       }
 
-      async function loadAll() {
+      async function saveSlot(slotId, file) {
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put({
+              blob: file,
+              name: file.name,
+              type: file.type || 'audio/mpeg',
+              updatedAt: Date.now()
+            }, slotId);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function removeSlot(slotId) {
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(slotId);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function clearAll() {
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function loadAllIntoSoundEngine() {
         try {
           const db = await openDB();
           await new Promise((resolve) => {
@@ -1194,10 +2385,13 @@
                 return;
               }
               let pending = keys.length;
-              for (const k of keys) {
-                const g = store.get(k);
+              for (const slotId of keys) {
+                const g = store.get(slotId);
                 g.onsuccess = () => {
-                  if (g.result) portraits[k] = g.result;
+                  const rec = g.result;
+                  if (rec && rec.blob) {
+                    soundEngine.restoreSavedBgm(slotId, rec.blob, rec.name || slotId);
+                  }
                   if (--pending === 0) resolve();
                 };
                 g.onerror = () => {
@@ -1210,109 +2404,8 @@
         } catch (_) {}
       }
 
-      async function saveCharPortraits(charId, moodMap) {
-        portraits[charId] = moodMap;
-        try {
-          const db = await openDB();
-          await new Promise((resolve) => {
-            const tx = db.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).put(moodMap, charId);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          });
-        } catch (_) {}
-      }
-
-      async function clearAll() {
-        for (const k of Object.keys(portraits)) {
-          delete portraits[k];
-        }
-        try {
-          const db = await openDB();
-          await new Promise((resolve) => {
-            const tx = db.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).clear();
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          });
-        } catch (_) {}
-      }
-
-      function hasAny() {
-        return Object.keys(portraits).length > 0;
-      }
-
-      return { portraits, loadAll, saveCharPortraits, clearAll, hasAny };
+      return { saveSlot, removeSlot, clearAll, loadAllIntoSoundEngine };
     })();
-
-    function updateSheetLoadStatus() {
-      const statusEl = document.getElementById('sheetLoadStatus');
-      const clearBtn = document.getElementById('btnClearSheets');
-      const loadedNames = Object.keys(portraitStorage.portraits)
-        .map(id => (CHARACTERS[id] ? CHARACTERS[id].name : id));
-      if (statusEl) {
-        statusEl.textContent = loadedNames.length > 0
-          ? `読込済: ${loadedNames.join('・')}`
-          : '未読込';
-      }
-      if (clearBtn) {
-        clearBtn.classList.toggle('hidden', loadedNames.length === 0);
-      }
-    }
-
-    function loadSheetFromFile(charId, file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          const w = img.naturalWidth || img.width;
-          const h = img.naturalHeight || img.height;
-          if (!w || !h) return;
-
-          const moods = ['normal', 'happy', 'panic', 'win', 'lose'];
-          const moodMap = {};
-          const outSize = 180;
-
-          if (w >= h * 1.4) {
-            // 横並び設定シート：左側の立ち絵・右側5表情アイコンを自動切り抜き
-            const sliceW = w / 5;
-            const cropSize = Math.min(sliceW, h);
-            const sy = Math.max(0, (h - cropSize) * 0.35);
-            for (let i = 0; i < 5; i++) {
-              const cvs = document.createElement('canvas');
-              cvs.width = outSize;
-              cvs.height = outSize;
-              const ctx = cvs.getContext('2d');
-              const sx = i * sliceW + (sliceW - cropSize) * 0.5;
-              ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, outSize, outSize);
-              moodMap[moods[i]] = cvs.toDataURL('image/png');
-            }
-          } else {
-            // 単体または縦長シート：顔周辺をトリミングして5表情に割り当て
-            const cropSize = Math.min(w, h);
-            const sx = (w - cropSize) * 0.5;
-            const sy = Math.max(0, (h - cropSize) * 0.2);
-            const cvs = document.createElement('canvas');
-            cvs.width = outSize;
-            cvs.height = outSize;
-            const ctx = cvs.getContext('2d');
-            ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, outSize, outSize);
-            const dataUrl = cvs.toDataURL('image/png');
-            for (const m of moods) moodMap[m] = dataUrl;
-          }
-
-          await portraitStorage.saveCharPortraits(charId, moodMap);
-          updateSheetLoadStatus();
-          if (typeof match !== 'undefined' && match.renderCharSelectors) {
-            match.renderCharSelectors();
-          }
-          if (typeof playerBoard !== 'undefined') playerBoard.setAvatarMood('normal', true);
-          if (typeof cpuBoard !== 'undefined') cpuBoard.setAvatarMood('normal', true);
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
 
     function getCharacterAvatarHTML(charId, mood = 'normal') {
       const sheet = portraitStorage.portraits[charId];
@@ -1393,7 +2486,7 @@
     }
 
     // =========================================================
-    // 4. サウンド＆ステージ別BGMエンジン（Web Audio + Speech）
+    // 4. サウンド＆ステージ別BGM＆GitHub対応 VOICEVOX エンジン
     // =========================================================
     const soundEngine = (() => {
       let enabled = true;
@@ -1487,14 +2580,113 @@
       }
 
       // =========================================================
-      // VOICEVOX Engine API 連携・キャッシュ・フォールバックシステム
+      // 無圧縮 ZIP 生成ユーティリティ（GitHub用 voices.zip 書き出し用）
       // =========================================================
-      const VV_STORAGE_KEY = 'puyopop_voicevox_cfg_v1';
+      const crcTable = (() => {
+        const tbl = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          tbl[n] = c >>> 0;
+        }
+        return tbl;
+      })();
+
+      function calcCrc32(uint8) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < uint8.length; i++) {
+          crc = crcTable[(crc ^ uint8[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipBlob(entries) {
+        const encoder = new TextEncoder();
+        const fileParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = encoder.encode(entry.path);
+          const data = entry.data;
+          const crc = calcCrc32(data);
+          const size = data.length;
+
+          const lfh = new Uint8Array(30 + nameBytes.length);
+          const ldv = new DataView(lfh.buffer);
+          ldv.setUint32(0, 0x04034b50, true);
+          ldv.setUint16(4, 20, true);
+          ldv.setUint16(6, 0x0800, true);
+          ldv.setUint16(8, 0, true);
+          ldv.setUint16(10, 0, true);
+          ldv.setUint16(12, 0, true);
+          ldv.setUint32(14, crc, true);
+          ldv.setUint32(18, size, true);
+          ldv.setUint32(22, size, true);
+          ldv.setUint16(26, nameBytes.length, true);
+          ldv.setUint16(28, 0, true);
+          lfh.set(nameBytes, 30);
+
+          fileParts.push(lfh, data);
+
+          const cdfh = new Uint8Array(46 + nameBytes.length);
+          const cdv = new DataView(cdfh.buffer);
+          cdv.setUint32(0, 0x02014b50, true);
+          cdv.setUint16(4, 20, true);
+          cdv.setUint16(6, 20, true);
+          cdv.setUint16(8, 0x0800, true);
+          cdv.setUint16(10, 0, true);
+          cdv.setUint16(12, 0, true);
+          cdv.setUint16(14, 0, true);
+          cdv.setUint32(16, crc, true);
+          cdv.setUint32(20, size, true);
+          cdv.setUint32(24, size, true);
+          cdv.setUint16(28, nameBytes.length, true);
+          cdv.setUint16(30, 0, true);
+          cdv.setUint16(32, 0, true);
+          cdv.setUint16(34, 0, true);
+          cdv.setUint16(36, 0, true);
+          cdv.setUint32(38, 0, true);
+          cdv.setUint32(42, offset, true);
+          cdfh.set(nameBytes, 46);
+
+          centralParts.push(cdfh);
+          offset += lfh.length + size;
+        }
+
+        let centralSize = 0;
+        for (const cp of centralParts) centralSize += cp.length;
+
+        const eocd = new Uint8Array(22);
+        const edv = new DataView(eocd.buffer);
+        edv.setUint32(0, 0x06054b50, true);
+        edv.setUint16(4, 0, true);
+        edv.setUint16(6, 0, true);
+        edv.setUint16(8, entries.length, true);
+        edv.setUint16(10, entries.length, true);
+        edv.setUint32(12, centralSize, true);
+        edv.setUint32(16, offset, true);
+        edv.setUint16(20, 0, true);
+
+        return new Blob([...fileParts, ...centralParts, eocd], { type: 'application/zip' });
+      }
+
+      // =========================================================
+      // VOICEVOX Engine API + GitHub Pages 静的ボイス (./voices/) 連携
+      // =========================================================
+      const VV_STORAGE_KEY = 'puyopop_voicevox_cfg_v2';
       let vvBaseUrl = 'http://127.0.0.1:50021';
       let vvConnected = false;
-      let vvSpeakersList = []; // [{ id, label }]
+      let staticVoicesAvailable = false;
+      let staticVoiceExt = 'wav';
+      let vvLastProbeTime = 0;
+      let vvSpeakersList = [];
       const vvCustomSpeakerIds = {};
-      const vvAudioCache = new Map(); // key: `${charId}_${speakerId}_${lineKey}` -> objectUrl
+
+      const vvAudioCache = new Map();
+      const staticVoiceMap = new Map();
       const vvPendingFetch = new Map();
       let currentVoiceAudio = null;
 
@@ -1506,6 +2698,15 @@
         }
       } catch (_) {}
 
+      function normalizeEndpointUrl(url) {
+        let cleaned = String(url || '').trim().replace(/\/+$/, '');
+        if (!cleaned) return '';
+        if (!/^https?:\/\//i.test(cleaned)) {
+          cleaned = 'http://' + cleaned;
+        }
+        return cleaned;
+      }
+
       function saveVvConfig() {
         try {
           localStorage.setItem(VV_STORAGE_KEY, JSON.stringify({
@@ -1515,12 +2716,100 @@
         } catch (_) {}
       }
 
-      function getCharSpeakerId(charId) {
-        if (vvCustomSpeakerIds[charId] !== undefined) {
-          return Number(vvCustomSpeakerIds[charId]);
+      function updateStatusBadge() {
+        const badge = document.getElementById('vvStatusBadge');
+        if (!badge) return;
+        if (vvConnected && staticVoicesAvailable) {
+          badge.textContent = `🟢 VOICEVOX接続＋GitHub音声パック読込済`;
+          badge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/30 border border-emerald-300/60 text-emerald-200';
+        } else if (vvConnected) {
+          badge.textContent = `🟢 VOICEVOX接続済 (${vvSpeakersList.length}スタイル)`;
+          badge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/30 border border-emerald-300/60 text-emerald-200';
+        } else if (staticVoicesAvailable) {
+          badge.textContent = `🐙 GitHub音声パック有効 (voices/)`;
+          badge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-sky-500/30 border border-sky-300/60 text-sky-100';
+        } else {
+          badge.textContent = `🟡 未接続 (内蔵音声フォールバック)`;
+          badge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/25 border border-amber-300/40 text-amber-200';
         }
+      }
+
+      async function detectStaticVoices() {
+        if (window.location.protocol === 'file:') return false;
+        const exts = ['wav', 'mp3', 'ogg'];
+        for (const ext of exts) {
+          try {
+            const res = await fetchWithTimeout(`./voices/luna/c1.${ext}`, { method: 'HEAD' }, 1500);
+            if (res.ok) {
+              staticVoicesAvailable = true;
+              staticVoiceExt = ext;
+              for (const ch of CHARACTER_LIST) {
+                for (const key of Object.keys(ch.lines)) {
+                  staticVoiceMap.set(`${ch.id}_${key}`, `./voices/${ch.id}/${key}.${ext}`);
+                }
+              }
+              updateStatusBadge();
+              return true;
+            }
+          } catch (_) {}
+        }
+        return false;
+      }
+
+      function loadLocalVoicesFromFiles(fileList) {
+        if (!fileList || fileList.length === 0) return 0;
+        let loaded = 0;
+        for (const file of fileList) {
+          const rel = (file.webkitRelativePath || file.name || '').replace(/\\/g, '/');
+          const matchPath = rel.match(/(?:^|\/)(luna|ignis|mint|nova|pico|xenon)\/(select|c1|c2|c3|c4|c5|offset|win|lose)\.(wav|mp3|ogg)$/i);
+          if (matchPath) {
+            const charId = matchPath[1].toLowerCase();
+            const lineKey = matchPath[2].toLowerCase();
+            const key = `${charId}_${lineKey}`;
+            const oldUrl = staticVoiceMap.get(key);
+            if (oldUrl && oldUrl.startsWith('blob:')) {
+              try { URL.revokeObjectURL(oldUrl); } catch (_) {}
+            }
+            staticVoiceMap.set(key, URL.createObjectURL(file));
+            loaded++;
+          }
+        }
+        if (loaded > 0) {
+          staticVoicesAvailable = true;
+          updateStatusBadge();
+          const progEl = document.getElementById('vvExportProgress');
+          if (progEl) {
+            progEl.classList.remove('hidden');
+            progEl.textContent = `✅ ローカル voices フォルダから ${loaded} 個のボイスを読み込みました！試聴ボタンで確認できます。`;
+          }
+        }
+        return loaded;
+      }
+
+      function resolveValidSpeakerId(charId) {
         const ch = CHARACTERS[charId] || CHARACTERS.luna;
-        return ch.voicevox ? ch.voicevox.speakerId : 0;
+        const preferredId = vvCustomSpeakerIds[charId] !== undefined
+          ? Number(vvCustomSpeakerIds[charId])
+          : (ch.voicevox ? ch.voicevox.speakerId : 0);
+
+        if (!vvConnected || vvSpeakersList.length === 0) {
+          return preferredId;
+        }
+        if (vvSpeakersList.some(sp => sp.id === preferredId)) {
+          return preferredId;
+        }
+        const baseName = ch.voicevox && ch.voicevox.defaultName
+          ? ch.voicevox.defaultName.split('(')[0]
+          : '';
+        if (baseName) {
+          const matched = vvSpeakersList.find(sp => sp.label.includes(baseName));
+          if (matched) return matched.id;
+        }
+        return vvSpeakersList[0].id;
+      }
+
+      function getCharSpeakerId(charId) {
+        return resolveValidSpeakerId(charId);
       }
 
       function setCharSpeakerId(charId, speakerId) {
@@ -1529,14 +2818,14 @@
       }
 
       function setVvBaseUrl(url) {
-        const cleaned = String(url || '').trim().replace(/\/+$/, '');
-        if (cleaned) {
-          vvBaseUrl = cleaned;
+        const normalized = normalizeEndpointUrl(url);
+        if (normalized) {
+          vvBaseUrl = normalized;
           saveVvConfig();
         }
       }
 
-      async function fetchWithTimeout(url, options = {}, timeoutMs = 2800) {
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 5500) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
@@ -1546,55 +2835,164 @@
         }
       }
 
+      async function fetchVoicevoxApi(url, options = {}, timeoutMs = 5500) {
+        const isLocalHttp = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url);
+        const baseOpts = { mode: 'cors', ...options };
+
+        try {
+          return await fetchWithTimeout(url, baseOpts, timeoutMs);
+        } catch (firstErr) {
+          if (isLocalHttp && window.location.protocol === 'https:') {
+            try {
+              return await fetchWithTimeout(url, { ...baseOpts, targetAddressSpace: 'local' }, timeoutMs);
+            } catch (_) {
+              throw firstErr;
+            }
+          }
+          throw firstErr;
+        }
+      }
+
+      async function checkServerReachableNoCors(targetUrl) {
+        try {
+          await fetchWithTimeout(`${targetUrl}/version`, { mode: 'no-cors' }, 2000);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function showVvDiagnostics(reasonText) {
+        const diagBox = document.getElementById('vvDiagBox');
+        const reasonEl = document.getElementById('vvDiagReason');
+        if (reasonEl && reasonText) {
+          reasonEl.textContent = `⚠️ ${reasonText}`;
+        }
+        if (diagBox) {
+          diagBox.classList.remove('hidden');
+        }
+      }
+
+      async function probeSpeakersEndpoint(targetUrl) {
+        const res = await fetchVoicevoxApi(`${targetUrl}/speakers`, { method: 'GET' }, 5500);
+        if (!res.ok) {
+          throw new Error(`HTTP_${res.status}`);
+        }
+        const data = await res.json();
+        const parsed = [];
+        if (Array.isArray(data)) {
+          for (const sp of data) {
+            const styles = Array.isArray(sp.styles) ? sp.styles : [];
+            for (const st of styles) {
+              parsed.push({
+                id: Number(st.id),
+                label: `${sp.name}(${st.name})`
+              });
+            }
+          }
+        }
+        return parsed;
+      }
+
       async function connectVoicevox(silent = false) {
+        vvLastProbeTime = Date.now();
         const badge = document.getElementById('vvStatusBadge');
         if (badge && !silent) {
           badge.textContent = '🔄 接続確認中...';
           badge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-sky-500/30 border border-sky-300/50 text-sky-100';
         }
-        try {
-          const res = await fetchWithTimeout(`${vvBaseUrl}/speakers`, {}, 2500);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const parsed = [];
-          if (Array.isArray(data)) {
-            for (const sp of data) {
-              const styles = Array.isArray(sp.styles) ? sp.styles : [];
-              for (const st of styles) {
-                parsed.push({
-                  id: st.id,
-                  label: `${sp.name}(${st.name})`
-                });
-              }
-            }
-          }
-          vvSpeakersList = parsed;
-          vvConnected = parsed.length > 0;
-          if (badge) {
-            badge.textContent = vvConnected
-              ? `🟢 VOICEVOX接続済 (${parsed.length}スタイル)`
-              : '🟡 話者データなし';
-            badge.className = vvConnected
-              ? 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/30 border border-emerald-300/60 text-emerald-200'
-              : 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/25 border border-amber-300/40 text-amber-200';
-          }
-          renderVoicevoxSettings();
-          return vvConnected;
-        } catch (_) {
-          vvConnected = false;
-          if (badge) {
-            badge.textContent = '🟡 未接続 (内蔵音声フォールバック)';
-            badge.className = 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/25 border border-amber-300/40 text-amber-200';
-          }
-          renderVoicevoxSettings();
-          return false;
+
+        const primaryUrl = normalizeEndpointUrl(vvBaseUrl) || 'http://127.0.0.1:50021';
+        const candidates = [primaryUrl];
+        if (primaryUrl.includes('127.0.0.1')) {
+          candidates.push(primaryUrl.replace('127.0.0.1', 'localhost'));
+        } else if (primaryUrl.includes('localhost')) {
+          candidates.push(primaryUrl.replace('localhost', '127.0.0.1'));
         }
+
+        let lastError = null;
+        for (const url of candidates) {
+          try {
+            const parsed = await probeSpeakersEndpoint(url);
+            if (parsed.length > 0) {
+              vvSpeakersList = parsed;
+              vvConnected = true;
+              if (url !== vvBaseUrl) {
+                setVvBaseUrl(url);
+              }
+              updateStatusBadge();
+              renderVoicevoxSettings();
+              return true;
+            }
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        vvConnected = false;
+        updateStatusBadge();
+
+        if (!silent) {
+          const isHttps = window.location.protocol === 'https:';
+          const isFile = window.location.protocol === 'file:';
+          const reachableNoCors = await checkServerReachableNoCors(candidates[0]);
+
+          let reason = '';
+          if (lastError && String(lastError.message).startsWith('HTTP_')) {
+            reason = `サーバーからエラー応答 (${lastError.message}) が返りました。URLとポート番号（VOICEVOXは50021、AivisSpeechは10101）を確認してください。`;
+          } else if (reachableNoCors) {
+            reason = `VOICEVOXの起動は確認できましたが、CORS設定によりブラウザが通信を拒否しました！ブラウザで http://127.0.0.1:50021/setting を開いて「CORS Policy Mode」を「all」に変更してエンジン再起動するか、下の「🪟 Windows起動用(.bat)」から開いてください。`;
+          } else if (isHttps) {
+            reason = `HTTPSページ（GitHub Pages / プレビュー画面）からは、ブラウザのセキュリティ制限によりローカルの http://127.0.0.1:50021 へ直接接続できません。下の「① ローカル起動用(.bat)＋index.html」で開くか、「③ voices.zip」をご利用ください。`;
+          } else if (isFile) {
+            reason = `HTMLファイルを直接ダブルクリック (file://) で開いているため、VOICEVOXの初期CORS設定に拒否されました。ブラウザで http://127.0.0.1:50021/setting を開いて「CORS Policy Mode」を「all」にするか、下の「🪟 Windows起動用(.bat)」から開いてください。`;
+          } else {
+            reason = `接続先 (${primaryUrl}) に応答がありません。VOICEVOX (または AivisSpeech) が起動しているか、ポート番号が正しいか確認してください。`;
+          }
+          showVvDiagnostics(reason);
+        }
+
+        renderVoicevoxSettings();
+        return false;
+      }
+
+      async function synthesizeVoicevoxWavArrayBuffer(charId, lineKey) {
+        const ch = CHARACTERS[charId];
+        if (!ch || !ch.lines || !ch.lines[lineKey]) return null;
+        const speakerId = resolveValidSpeakerId(charId);
+
+        const text = encodeURIComponent(ch.lines[lineKey]);
+        const queryRes = await fetchVoicevoxApi(
+          `${vvBaseUrl}/audio_query?text=${text}&speaker=${speakerId}`,
+          { method: 'POST' },
+          8000
+        );
+        if (!queryRes.ok) throw new Error(`audio_query HTTP ${queryRes.status}`);
+        const queryJson = await queryRes.json();
+
+        const vvParams = ch.voicevox || {};
+        if (typeof vvParams.speedScale === 'number') queryJson.speedScale = vvParams.speedScale;
+        if (typeof vvParams.pitchScale === 'number') queryJson.pitchScale = vvParams.pitchScale;
+        if (typeof vvParams.intonationScale === 'number') queryJson.intonationScale = vvParams.intonationScale;
+        queryJson.volumeScale = 1.15;
+
+        const synthRes = await fetchVoicevoxApi(
+          `${vvBaseUrl}/synthesis?speaker=${speakerId}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(queryJson)
+          },
+          15000
+        );
+        if (!synthRes.ok) throw new Error(`synthesis HTTP ${synthRes.status}`);
+        return await synthRes.arrayBuffer();
       }
 
       async function getVoicevoxBlobUrl(charId, lineKey) {
         const ch = CHARACTERS[charId];
         if (!ch || !ch.lines || !ch.lines[lineKey]) return null;
-        const speakerId = getCharSpeakerId(charId);
+        const speakerId = resolveValidSpeakerId(charId);
         const cacheKey = `${charId}_${speakerId}_${lineKey}`;
 
         if (vvAudioCache.has(cacheKey)) {
@@ -1606,32 +3004,9 @@
 
         const task = (async () => {
           try {
-            const text = encodeURIComponent(ch.lines[lineKey]);
-            const queryRes = await fetchWithTimeout(
-              `${vvBaseUrl}/audio_query?text=${text}&speaker=${speakerId}`,
-              { method: 'POST' },
-              3500
-            );
-            if (!queryRes.ok) throw new Error('audio_query failed');
-            const queryJson = await queryRes.json();
-
-            const vvParams = ch.voicevox || {};
-            if (typeof vvParams.speedScale === 'number') queryJson.speedScale = vvParams.speedScale;
-            if (typeof vvParams.pitchScale === 'number') queryJson.pitchScale = vvParams.pitchScale;
-            if (typeof vvParams.intonationScale === 'number') queryJson.intonationScale = vvParams.intonationScale;
-            queryJson.volumeScale = 1.15;
-
-            const synthRes = await fetchWithTimeout(
-              `${vvBaseUrl}/synthesis?speaker=${speakerId}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(queryJson)
-              },
-              5000
-            );
-            if (!synthRes.ok) throw new Error('synthesis failed');
-            const wavBlob = await synthRes.blob();
+            const buf = await synthesizeVoicevoxWavArrayBuffer(charId, lineKey);
+            if (!buf) return null;
+            const wavBlob = new Blob([buf], { type: 'audio/wav' });
             const objUrl = URL.createObjectURL(wavBlob);
             vvAudioCache.set(cacheKey, objUrl);
             vvConnected = true;
@@ -1647,12 +3022,77 @@
         return task;
       }
 
+      async function exportGithubVoicesZip() {
+        const progEl = document.getElementById('vvExportProgress');
+        if (!vvConnected) {
+          const ok = await connectVoicevox(false);
+          if (!ok) {
+            if (progEl) {
+              progEl.classList.remove('hidden');
+              progEl.textContent = '⚠️ 先にローカルの VOICEVOX を起動して「🔌 接続」してください。';
+            }
+            return;
+          }
+        }
+
+        const tasks = [];
+        for (const ch of CHARACTER_LIST) {
+          for (const lineKey of Object.keys(ch.lines)) {
+            tasks.push({ charId: ch.id, charName: ch.name, lineKey });
+          }
+        }
+
+        const entries = [];
+        for (let i = 0; i < tasks.length; i++) {
+          const t = tasks[i];
+          if (progEl) {
+            progEl.classList.remove('hidden');
+            progEl.textContent = `🎙️ GitHub用ボイス合成中... (${i + 1}/${tasks.length}) [${t.charName} - ${t.lineKey}]`;
+          }
+          try {
+            const buf = await synthesizeVoicevoxWavArrayBuffer(t.charId, t.lineKey);
+            if (buf) {
+              const u8 = new Uint8Array(buf);
+              entries.push({
+                path: `voices/${t.charId}/${t.lineKey}.wav`,
+                data: u8
+              });
+              const blobUrl = URL.createObjectURL(new Blob([u8], { type: 'audio/wav' }));
+              staticVoiceMap.set(`${t.charId}_${t.lineKey}`, blobUrl);
+            }
+          } catch (_) {}
+        }
+
+        if (entries.length === 0) {
+          if (progEl) {
+            progEl.textContent = '⚠️ 音声の生成に失敗しました。VOICEVOX の状態を確認してください。';
+          }
+          return;
+        }
+
+        staticVoicesAvailable = true;
+        updateStatusBadge();
+
+        const zipBlob = buildZipBlob(entries);
+        const dlUrl = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = 'voices.zip';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 2000);
+
+        if (progEl) {
+          progEl.textContent = `✅ voices.zip (${entries.length}音声) を出力しました！解凍した「voices」フォルダをGitHubリポジトリに置くと公開ページで鳴ります。`;
+        }
+      }
+
       function playFallbackSpeech(charId, lineKey) {
         const ch = CHARACTERS[charId];
         if (!ch || !ch.lines || !ch.lines[lineKey]) return;
         const text = ch.lines[lineKey];
 
-        // iframe等でもキャラクターの掛け声が聞こえるよう音節トーンを補助再生
         const baseFreq = 260 * (ch.pitch || 1.0);
         const syllables = Math.min(5, Math.max(2, Math.ceil(text.length / 3)));
         for (let i = 0; i < syllables; i++) {
@@ -1665,24 +3105,38 @@
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = 'ja-JP';
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const jaVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ja'));
+          if (jaVoice) utter.voice = jaVoice;
           utter.pitch = ch.pitch || 1.1;
           utter.rate = ch.rate || 1.05;
-          utter.volume = 0.85;
+          utter.volume = 0.9;
           window.speechSynthesis.speak(utter);
         } catch (_) {}
       }
 
       function playAudioFromUrl(url) {
-        try {
-          if (currentVoiceAudio) {
-            currentVoiceAudio.pause();
-            currentVoiceAudio.currentTime = 0;
+        return new Promise((resolve, reject) => {
+          try {
+            if (currentVoiceAudio) {
+              currentVoiceAudio.pause();
+              currentVoiceAudio.currentTime = 0;
+            }
+            const aud = new Audio(url);
+            aud.volume = 0.92;
+            currentVoiceAudio = aud;
+            aud.onended = () => resolve(true);
+            aud.onerror = () => reject(new Error('Audio load/play failed'));
+            const p = aud.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => resolve(true)).catch(reject);
+            } else {
+              resolve(true);
+            }
+          } catch (e) {
+            reject(e);
           }
-          const aud = new Audio(url);
-          aud.volume = 0.92;
-          currentVoiceAudio = aud;
-          aud.play().catch(() => {});
-        } catch (_) {}
+        });
       }
 
       function speakCharacter(charId, lineKey) {
@@ -1690,20 +3144,32 @@
         const ch = CHARACTERS[charId];
         if (!ch || !ch.lines || !ch.lines[lineKey]) return;
 
-        const speakerId = getCharSpeakerId(charId);
+        const speakerId = resolveValidSpeakerId(charId);
         const cacheKey = `${charId}_${speakerId}_${lineKey}`;
 
-        // 1. キャッシュ済み VOICEVOX 音声があれば遅延ゼロで即再生
         if (vvAudioCache.has(cacheKey)) {
-          playAudioFromUrl(vvAudioCache.get(cacheKey));
+          playAudioFromUrl(vvAudioCache.get(cacheKey)).catch(() => playFallbackSpeech(charId, lineKey));
           return;
         }
 
-        // 2. VOICEVOX Engine へ非同期合成リクエスト（未接続時は内蔵音声へ自動フォールバック）
+        const staticKey = `${charId}_${lineKey}`;
+        if (staticVoicesAvailable && staticVoiceMap.has(staticKey)) {
+          playAudioFromUrl(staticVoiceMap.get(staticKey)).catch(() => playFallbackSpeech(charId, lineKey));
+          return;
+        }
+
+        if (!vvConnected) {
+          playFallbackSpeech(charId, lineKey);
+          if (Date.now() - vvLastProbeTime > 4000) {
+            connectVoicevox(true).catch(() => {});
+          }
+          return;
+        }
+
         getVoicevoxBlobUrl(charId, lineKey).then((url) => {
           if (!enabled) return;
           if (url) {
-            playAudioFromUrl(url);
+            playAudioFromUrl(url).catch(() => playFallbackSpeech(charId, lineKey));
           } else {
             playFallbackSpeech(charId, lineKey);
           }
@@ -1791,15 +3257,20 @@
         }
       }
 
-      function setCustomBgm(slotId, file) {
-        if (!file) return;
+      function restoreSavedBgm(slotId, blob, fileName) {
         try {
           if (customBgmUrls[slotId]) {
             URL.revokeObjectURL(customBgmUrls[slotId]);
           }
-          customBgmUrls[slotId] = URL.createObjectURL(file);
-          customBgmNames[slotId] = file.name.replace(/\.[^/.]+$/, '');
+          customBgmUrls[slotId] = URL.createObjectURL(blob);
+          customBgmNames[slotId] = String(fileName || slotId).replace(/\.[^/.]+$/, '');
         } catch (_) {}
+      }
+
+      function setCustomBgm(slotId, file) {
+        if (!file) return;
+        restoreSavedBgm(slotId, file, file.name);
+        bgmStorage.saveSlot(slotId, file).catch(() => {});
       }
 
       function clearCustomBgm(slotId) {
@@ -1810,6 +3281,16 @@
         } catch (_) {}
         delete customBgmUrls[slotId];
         delete customBgmNames[slotId];
+        bgmStorage.removeSlot(slotId).catch(() => {});
+      }
+
+      function clearAllCustomBgm() {
+        for (const k of Object.keys(customBgmUrls)) {
+          try { URL.revokeObjectURL(customBgmUrls[k]); } catch (_) {}
+          delete customBgmUrls[k];
+          delete customBgmNames[k];
+        }
+        bgmStorage.clearAll().catch(() => {});
       }
 
       function startSynthBgm(slotId) {
@@ -1894,10 +3375,15 @@
         speakCharacter,
         prefetchCharacterVoices,
         connectVoicevox,
+        detectStaticVoices,
+        loadLocalVoicesFromFiles,
+        exportGithubVoicesZip,
         setVvBaseUrl,
         renderVoicevoxSettings,
+        restoreSavedBgm,
         setCustomBgm,
         clearCustomBgm,
+        clearAllCustomBgm,
         startBgm,
         pauseBgm,
         resumeBgm,
@@ -1916,13 +3402,11 @@
         return;
       }
 
-      // 連結方向に向かってぷよ本体がぐいっと伸びて変形するストレッチ量
       const stretchR = conn.right ? 1.16 : 1.00;
       const stretchL = conn.left  ? 1.16 : 1.00;
       const stretchD = conn.down  ? 1.16 : 0.98;
       const stretchU = conn.up    ? 1.14 : 0.95;
 
-      // 連結側のショルダー（肩）を広げてブリッジ曲線と段差なく合流させる
       const shoulderR_U = conn.right ? 0.62 : 0.50;
       const shoulderR_D = conn.right ? 0.62 : 0.48;
       const shoulderL_U = conn.left  ? 0.62 : 0.50;
@@ -1937,7 +3421,6 @@
       const botY   = cy + ry * stretchD;
 
       if (color === 3 && !conn.up) {
-        // きいろ（上未連結時）：頭頂部にちょこんと可愛いしずくの尖りを持ちつつ、横・下連結方向へ伸びる
         const tipY = cy - ry * 1.16;
         ctx.beginPath();
         ctx.moveTo(cx, tipY);
@@ -1966,7 +3449,6 @@
       }
 
       if (color === 1 && !conn.right && !conn.down) {
-        // あお（右下未連結時）：右下に水滴のしっぽがピッと跳ねつつ、上・左連結方向へ伸びる
         const topY = cy - ry * stretchU;
         ctx.beginPath();
         ctx.moveTo(cx, topY);
@@ -1996,29 +3478,24 @@
         return;
       }
 
-      // 4方向独立ベジェスプライン：繋がった方向へぷっくり伸びて変形するおもちシルエット
       const topY = cy - ry * stretchU;
       ctx.beginPath();
       ctx.moveTo(cx, topY);
-      // 上 → 右
       ctx.bezierCurveTo(
         cx + rx * shoulderU_R, topY,
         rightX, cy - ry * shoulderR_U,
         rightX, cy + ry * 0.04
       );
-      // 右 → 下
       ctx.bezierCurveTo(
         rightX, cy + ry * shoulderR_D,
         cx + rx * shoulderD_R, botY,
         cx, botY
       );
-      // 下 → 左
       ctx.bezierCurveTo(
         cx - rx * shoulderD_L, botY,
         leftX, cy + ry * shoulderL_D,
         leftX, cy + ry * 0.04
       );
-      // 左 → 上
       ctx.bezierCurveTo(
         leftX, cy - ry * shoulderL_U,
         cx - rx * shoulderU_L, topY,
@@ -2027,7 +3504,6 @@
       ctx.closePath();
     }
 
-    // 伸びたぷよ同士の輪郭から滑らかなくびれ（ウエスト）で一体化するメタボールブリッジパス
     function traceMetaballBridgePath(ctx, x1, y1, x2, y2, radius, waistRatio = 0.54) {
       const dx = x2 - x1;
       const dy = y2 - y1;
@@ -2037,7 +3513,6 @@
       const nx = -uy;
       const ny = ux;
 
-      // 伸びたぷよのショルダー（約48度）から接線連続で滑らかにくびれる曲線へ移行
       const theta = 0.84;
       const cosT = Math.cos(theta);
       const sinT = Math.sin(theta);
@@ -2111,7 +3586,6 @@
       ctx.translate(cx, cy);
       ctx.scale(scaleX, scaleY);
 
-      // おじゃまぷよ：半透明シルバー球体＋愛嬌のある丸目
       if (color === OJAMA_COLOR) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
         ctx.beginPath();
@@ -2142,7 +3616,6 @@
 
       const pal = PUYO_PALETTE[color] || PUYO_PALETTE[0];
 
-      // 1. 下部の柔らかな照り返し（底辺にあるぷよや横連結の底辺に沿ってぷっくり透けて光る）
       if (!conn.down) {
         const glowW = r * (0.72 + (conn.left ? 0.16 : 0) + (conn.right ? 0.16 : 0));
         const glowShiftX = ((conn.right ? 1 : 0) - (conn.left ? 1 : 0)) * r * 0.08;
@@ -2156,7 +3629,6 @@
         ctx.fill();
       }
 
-      // 2. 上部のぷっくりしたツヤハイライト
       const topGloss = ctx.createRadialGradient(-r * 0.14, -r * 0.42, r * 0.02, -r * 0.14, -r * 0.40, r * 0.42);
       topGloss.addColorStop(0, 'rgba(255, 255, 255, 0.82)');
       topGloss.addColorStop(0.55, 'rgba(255, 255, 255, 0.28)');
@@ -2166,7 +3638,6 @@
       ctx.ellipse(-r * 0.14, -r * 0.40, r * 0.40, r * 0.22, -0.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // 連結方向へ少し引っ張られて寄り添う目元オフセット
       const pullX = ((conn.right ? 1 : 0) - (conn.left ? 1 : 0)) * r * 0.07;
       const pullY = ((conn.down ? 1 : 0) - (conn.up ? 1 : 0)) * r * 0.06;
       const eyeDX = r * (0.26 + (conn.left || conn.right ? 0.02 : 0));
@@ -2208,12 +3679,10 @@
         return;
       }
 
-      // 色ごとの愛嬌のある大きな目元
       for (const sx of [-1, 1]) {
         const ex = sx * eyeDX + pullX;
 
         if (color === 3) {
-          // きいろ：上目遣いのパッチリ丸目
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.ellipse(ex, eyeY, eyeR * 1.02, eyeR * 0.94, 0, 0, Math.PI * 2);
@@ -2232,7 +3701,6 @@
           ctx.arc(ex - sx * eyeR * 0.22, eyeY - eyeR * 0.36, eyeR * 0.18, 0, Math.PI * 2);
           ctx.fill();
         } else if (color === 1) {
-          // あお：白フチの中に下向きのアーチ（∩型）瞳
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.arc(ex, eyeY + eyeR * 0.05, eyeR * 0.96, Math.PI, 0, false);
@@ -2247,7 +3715,6 @@
           ctx.closePath();
           ctx.fill();
         } else if (color === 2) {
-          // みどり：白い丸目の中にU字型（◡）の大きな瞳
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.arc(ex, eyeY, eyeR * 0.98, 0, Math.PI * 2);
@@ -2260,7 +3727,6 @@
           ctx.closePath();
           ctx.fill();
         } else if (color === 4) {
-          // むらさき：上まぶたが半分かぶさったジト目（半目）
           ctx.save();
           ctx.beginPath();
           ctx.arc(ex, eyeY, eyeR * 0.98, 0, Math.PI * 2);
@@ -2275,7 +3741,6 @@
           ctx.fill();
           ctx.restore();
         } else {
-          // あか：キラキラ大きなパッチリ瞳
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.arc(ex, eyeY, eyeR * 1.0, 0, Math.PI * 2);
@@ -2337,12 +3802,10 @@
         ctx.fillStyle = grad;
         ctx.fill();
       } else {
-        // 外周の濃い同系色ソフトリム（白枠なし）
         tracePuyoShapePath(ctx, cx, cy, rx * 1.01, ry * 1.01, color);
         ctx.fillStyle = pal.dark;
         ctx.fill();
 
-        // 鮮やかなメインカラー本体
         tracePuyoShapePath(ctx, cx, cy, rx * 0.94, ry * 0.94, color);
         ctx.fillStyle = pal.main;
         ctx.fill();
@@ -2361,7 +3824,7 @@
     }
 
     // =========================================================
-    // 5. 盤面クラス（PuyoBoard：操作・回転・連鎖・リアルタイム相殺・AI）
+    // 6. 盤面クラス（PuyoBoard：操作・回転・連鎖・リアルタイム相殺・AI）
     // =========================================================
     class PuyoBoard {
       constructor(isPlayer, canvas, cutinLayer, overlayLayer) {
@@ -2386,7 +3849,7 @@
 
       resetState() {
         this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-        this.state = 'idle'; // 'idle' | 'falling' | 'resolving' | 'gameover'
+        this.state = 'idle';
         this.pairIndex = 0;
         this.activePair = null;
 
@@ -2401,12 +3864,14 @@
 
         this.fallTimer = 0;
         this.lockTimer = 0;
+        this.lockMovesCount = 0;
         this.softDropping = false;
 
         this.visualX = 2;
         this.visualY = 1;
         this.visualAngle = 0;
         this.lastQuickTurnTime = 0;
+        this.lastQuickTurnDir = 0;
         this.idleTime = 0;
 
         this.fallingPieces = [];
@@ -2546,6 +4011,8 @@
         this.visualAngle = 0;
         this.fallTimer = 0;
         this.lockTimer = 0;
+        this.lockMovesCount = 0;
+        this.softDropping = false;
         this.state = 'falling';
 
         if (!this.canPlacePair(this.activePair.col, this.activePair.row, this.activePair.rot)) {
@@ -2564,6 +4031,10 @@
         const nextCol = this.activePair.col + dir;
         if (this.canPlacePair(nextCol, this.activePair.row, this.activePair.rot)) {
           this.activePair.col = nextCol;
+          if (!this.canPlacePair(this.activePair.col, this.activePair.row + 1, this.activePair.rot) && this.lockMovesCount < 4) {
+            this.lockTimer = 0;
+            this.lockMovesCount++;
+          }
           if (this.isPlayer) soundEngine.playMove();
           return true;
         }
@@ -2592,14 +4063,19 @@
             this.activePair.rot = nextRot;
             this.visualAngle += dir * (Math.PI / 2);
             this.addSpinTrail(this.activePair.col, this.activePair.row, oldAngle, this.visualAngle, this.activePair.childColor);
+            if (!this.canPlacePair(this.activePair.col, this.activePair.row + 1, this.activePair.rot) && this.lockMovesCount < 4) {
+              this.lockTimer = 0;
+              this.lockMovesCount++;
+            }
+            this.lastQuickTurnTime = 0;
+            this.lastQuickTurnDir = 0;
             if (this.isPlayer) soundEngine.playRotate();
             return true;
           }
         }
 
-        // 左右両壁に挟まれた狭い縦穴での2回押しクイックターン (180度反転)
         const now = performance.now();
-        if (now - this.lastQuickTurnTime < 340) {
+        if (this.lastQuickTurnDir === dir && now - this.lastQuickTurnTime < 340) {
           const flipRot = (this.activePair.rot + 2) % 4;
           const flipKicks = [{ dx: 0, dy: 0 }, { dx: 0, dy: -1 }];
           for (const fk of flipKicks) {
@@ -2611,12 +4087,14 @@
               this.visualAngle += dir * Math.PI;
               this.addSpinTrail(this.activePair.col, this.activePair.row, oldAngle, this.visualAngle, this.activePair.childColor);
               this.lastQuickTurnTime = 0;
+              this.lastQuickTurnDir = 0;
               if (this.isPlayer) soundEngine.playRotate();
               return true;
             }
           }
         }
         this.lastQuickTurnTime = now;
+        this.lastQuickTurnDir = dir;
         return false;
       }
 
@@ -2664,7 +4142,6 @@
           landedCoords.push({ r: cRow, c: cCol, color: childColor });
         }
 
-        // 着地衝撃を周囲のぷよにゼリー波動として伝播＆小さな星屑散らし
         for (const lc of landedCoords) {
           const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0]];
           for (const [dr, dc] of dirs) {
@@ -2698,7 +4175,12 @@
           }
         }
 
-        if (this.isPlayer) soundEngine.playLand();
+        if (this.isPlayer) {
+          soundEngine.playLand();
+          if (typeof match !== 'undefined' && match.onPlayerPairLocked) {
+            match.onPlayerPairLocked();
+          }
+        }
 
         this.activePair = null;
         this.chainCount = 0;
@@ -2816,12 +4298,10 @@
         const colorBonus = COLOR_BONUS_TABLE[Math.min(COLOR_BONUS_TABLE.length - 1, colorsCleared.size)];
         const totalBonus = Math.max(1, chainPower + colorBonus + groupBonusSum);
 
-        // スコア計算
         const rawScore = totalCleared * 10 * totalBonus;
         const gainedScore = Math.round(rawScore * (stats.scoreMult || 1.0));
         this.score += gainedScore;
 
-        // おじゃま攻撃ポイント計算（キャラ固有の連鎖倍率＋端数キャリーオーバー）
         let ojamaPoints = rawScore * (stats.allOjamaMult || 1.0);
         if (this.chainCount <= 2) {
           ojamaPoints *= (stats.earlyOjamaMult || 1.0);
@@ -2834,12 +4314,10 @@
         let generatedOjama = Math.floor(combinedPoints / currentRate);
         this.scoreRemainder = combinedPoints % currentRate;
 
-        // ピコなどの追加おじゃまパッシブ判定
         if (generatedOjama > 0 && stats.bonusOjamaChance > 0 && Math.random() < stats.bonusOjamaChance) {
           generatedOjama += 2;
         }
 
-        // 消去座標・エフェクト生成
         let sumX = 0;
         let sumY = 0;
         for (const item of clearedList) {
@@ -2907,7 +4385,6 @@
           this.speedLinesTimer = 0.65;
         }
 
-        // 獲得スコアのポップアップフロート文字
         this.floatingTexts.push({
           text: `+${gainedScore.toLocaleString()}`,
           x: centerX,
@@ -2919,7 +4396,6 @@
           maxLife: 0.72
         });
 
-        // 全消し（ALL CLEAR）判定
         let boardEmpty = true;
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
@@ -2960,7 +4436,6 @@
           this.showCharacterCutin(this.chainCount);
         }
 
-        // リアルタイム相殺（そうさい）処理
         if (generatedOjama > 0) {
           this.applyRealtimeOffsetAndCharge(generatedOjama, centerX, centerY);
         }
@@ -2974,7 +4449,6 @@
         let remainingPower = generatedOjama;
         let totalCanceled = 0;
 
-        // 1. まず自分の予告おじゃまとリアルタイム相殺
         if (this.pendingOjama > 0 && remainingPower > 0) {
           const maxCancelable = Math.floor(remainingPower * offsetMult);
           if (maxCancelable >= this.pendingOjama) {
@@ -2991,7 +4465,6 @@
           }
         }
 
-        // 2. 相手も連鎖チャージ中であればリアルタイムにぶつかり合って相殺
         if (opponent && opponent.outgoingOjama > 0 && remainingPower > 0) {
           const maxCancelable = Math.floor(remainingPower * offsetMult);
           if (maxCancelable >= opponent.outgoingOjama) {
@@ -3019,7 +4492,6 @@
           }
         }
 
-        // 3. 余った攻撃力を今回の連鎖チャージに蓄積（連鎖完了時にまとめて発射）
         if (remainingPower > 0) {
           this.outgoingOjama += remainingPower;
         }
@@ -3035,7 +4507,6 @@
         banner.style.left = `${clampedX}px`;
         banner.style.top = `${clampedY}px`;
 
-        // 背景ボックスをなくし、くっきり縁取り文字のみで後ろのぷよが透けて見えるデザインに
         banner.innerHTML = `
           <div class="flex items-baseline gap-1 select-none"
                style="text-shadow: 0 2px 0 #0f172a, -1.5px -1.5px 0 #0f172a, 1.5px -1.5px 0 #0f172a, -1.5px 1.5px 0 #0f172a, 1.5px 1.5px 0 #0f172a, 0 0 10px ${ch.themeColor};">
@@ -3055,7 +4526,6 @@
         if (!this.overlayLayer) return;
         const banner = document.createElement('div');
         banner.className = 'offset-banner-anim absolute pointer-events-none whitespace-nowrap';
-        // 盤面中央のぷよに被らないよう最上部エリアにコンパクト表示
         banner.style.left = '50%';
         banner.style.top = '8px';
 
@@ -3076,7 +4546,6 @@
         wrap.className = `${this.isPlayer ? 'cutin-anim-left' : 'cutin-anim-right'} absolute inset-x-1.5 top-1.5 flex items-center ${this.isPlayer ? 'justify-start' : 'justify-end'} pointer-events-none`;
 
         const word = chainCount >= 5 ? ch.lines.c5 : (ch.lines[`c${chainCount}`] || `${chainCount}連鎖！`);
-        // 盤面下部の積みぷよを隠さないスリムな上部ミニカットイン
         wrap.innerHTML = `
           <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-sm border shadow-lg max-w-full"
                style="border-color: ${ch.themeColor};">
@@ -3341,7 +4810,6 @@
           }
         }
 
-        // ピンチ状態判定
         if (this.state !== 'gameover' && this.moodLockTimer <= 0) {
           let maxH = 0;
           for (let c = 0; c < COLS; c++) {
@@ -3451,7 +4919,6 @@
           }
         }
 
-        // 操作中の組ぷよ落下更新
         if (this.state === 'falling' && this.activePair) {
           const stats = getEffectiveCharStats(this.charId);
           const speedMult = stats.dropSpeedMult || 1.0;
@@ -3496,7 +4963,8 @@
               }
             } else {
               this.lockTimer += interval;
-              if (this.lockTimer >= 0.25 || this.softDropping) {
+              const lockGrace = this.softDropping ? 0.11 : 0.28;
+              if (this.lockTimer >= lockGrace) {
                 this.softDropping = false;
                 this.lockActivePair();
               }
@@ -3504,7 +4972,6 @@
           }
         }
 
-        // ちぎり落下・連鎖解決ステート進行
         if (this.state === 'resolving') {
           if (this.resolvePhase === 'gravity') {
             let anyMoving = false;
@@ -3638,7 +5105,6 @@
           ctx.fillRect(0, 0, this.viewW, this.viewH);
         }
 
-        // 上昇オーラ粒子
         if (this.risingSparks.length > 0) {
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
@@ -3653,7 +5119,6 @@
           ctx.restore();
         }
 
-        // 落下中のマス集合と消去直前（prepop）のマス集合を構築
         const fallingSet = new Set();
         for (const fp of this.fallingPieces) {
           fallingSet.add(`${fp.toRow},${fp.col}`);
@@ -3668,8 +5133,6 @@
           }
         }
 
-        // レイヤー1 & 2: 着地済みぷよを色ごとに一括描画（白枠なし・くびれグミ連結）
-        // レイヤー1 & 2: 着地済みぷよを連結グループ単位でシームレス一括描画（境目ゼロのメタボール連結）
         const isSettledSameColor = (rIdx, cIdx, colorKey) => {
           if (rIdx < HIDDEN_ROWS || rIdx >= ROWS || cIdx < 0 || cIdx >= COLS) return false;
           if (fallingSet.has(`${rIdx},${cIdx}`)) return false;
@@ -3689,12 +5152,9 @@
             }
 
             const cx = (col + 0.5) * cs;
-            // 減衰する柔らかいバネ振動（ボヨン、ボヨン、ぷるん）
             const b = cell.bounce > 0 ? Math.sin(cell.bounce * Math.PI * 5) * cell.bounce * 0.26 : 0;
-            // 待機中のゆったりしたぷるぷる呼吸揺れ
             const idleSquishX = Math.sin(this.idleTime * 3.2 + (cell.phase || 0)) * 0.025;
             const idleSquishY = Math.sin(this.idleTime * 3.2 + (cell.phase || 0) + 0.4) * 0.025;
-            // 上に積まれたぷよの重みで少し横に広がり縦にたわむ表現
             const weightSquish = Math.min(0.06, aboveCount * 0.012);
             const isPrePop = prePopKeys.has(`${row},${col}`);
             const pulse = isPrePop ? Math.sin(this.idleTime * 28) * 0.09 : 0;
@@ -3731,19 +5191,16 @@
           }
         }
 
-        // カラーぷよを「1. グループ全体の濃い同色アウトライン輪郭 → 2. グループ全体の均一メインボディ → 3. 照り返し・ツヤ・目元」の完全シームレス順で描画
         for (const colorKey of [0, 1, 2, 3, 4]) {
           const list = settledByColor[colorKey];
           if (!list || list.length === 0) continue;
           const pal = PUYO_PALETTE[colorKey];
 
-          // 座標マップを構築し、隣接ぷよの実際のアニメーション座標（cx, cy）同士を正確に繋ぐ
           const itemMap = new Map();
           for (const it of list) {
             itemMap.set(`${it.row},${it.col}`, it);
           }
 
-          // パス1: 外周の濃い同系色ソフトリム（伸びて変形したぷよ＋くびれブリッジを一体描画）
           ctx.fillStyle = pal.dark;
           for (const it of list) {
             tracePuyoShapePath(ctx, it.cx, it.cy, it.rx * 1.015, it.ry * 1.015, colorKey, it.conn);
@@ -3763,7 +5220,6 @@
               traceMetaballBridgePath(ctx, it.cx, it.cy, nx, ny, r * 1.015, 0.56);
               ctx.fill();
             }
-            // 2×2（田の字）連結時は中央のくびれを残しつつ中心点だけ滑らかに繋ぐ
             if (it.conn.right && it.conn.down && it.conn.downRight) {
               ctx.beginPath();
               ctx.arc(it.cx + cs * 0.5, it.cy + cs * 0.5, cs * 0.30, 0, Math.PI * 2);
@@ -3771,7 +5227,6 @@
             }
           }
 
-          // パス2: 一回り内側の均一メインカラーボディ（伸びて変形した輪郭とくびれに沿って一体描画）
           ctx.fillStyle = pal.main;
           for (const it of list) {
             tracePuyoShapePath(ctx, it.cx, it.cy, it.rx * 0.945, it.ry * 0.945, colorKey, it.conn);
@@ -3798,7 +5253,6 @@
             }
           }
 
-          // パス3: 個別の下部照り返し・上部ツヤハイライト・愛嬌ある大きな目元を描画
           for (const it of list) {
             drawPuyoGlossAndFace(ctx, it.cx, it.cy, r, colorKey, {
               blink: it.cell.isBlinking,
@@ -3810,7 +5264,6 @@
           }
         }
 
-        // おじゃまぷよの描画
         for (const it of settledByColor[OJAMA_COLOR]) {
           drawSinglePuyo(ctx, it.cx, it.cy, r, OJAMA_COLOR, {
             scaleX: it.scaleX,
@@ -3819,7 +5272,6 @@
           });
         }
 
-        // レイヤー3: ちぎり・おじゃま落下中のぷよ
         for (const fp of this.fallingPieces) {
           if (fp.curRow < 0.2) continue;
           const cx = (fp.col + 0.5) * cs;
@@ -3831,7 +5283,6 @@
           });
         }
 
-        // レイヤー4: 操作中の組ぷよ（回転残像トレイル＆ソフトドロップストリーク付き）
         for (const tr of this.spinTrails) {
           const prog = tr.life / tr.maxLife;
           const px = (tr.col + 0.5) * cs;
@@ -3903,7 +5354,6 @@
           }
         }
 
-        // レイヤー5: 消去アニメーション（大小のツヤツヤした気泡に分かれて弾ける演出）
         for (const p of this.poppingPieces) {
           const prog = p.timer / p.duration;
           if (prog < 0.32) {
@@ -3946,7 +5396,6 @@
           }
         }
 
-        // レイヤー6: 衝撃波リング＆パーティクル
         for (const sw of this.shockwaves) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, sw.alpha);
@@ -3997,7 +5446,6 @@
           ctx.restore();
         }
 
-        // ポップアップ得点・全消しテキスト
         for (const ft of this.floatingTexts) {
           const prog = ft.life / ft.maxLife;
           ctx.save();
@@ -4013,7 +5461,6 @@
           ctx.restore();
         }
 
-        // 勝利・全消し時の紙吹雪
         for (const cf of this.confetti) {
           const alpha = cf.life < cf.maxLife * 0.8 ? 1 : (1 - (cf.life - cf.maxLife * 0.8) / (cf.maxLife * 0.2));
           ctx.save();
@@ -4031,7 +5478,7 @@
     }
 
     // =========================================================
-    // 6. 対戦・ステージ勝ち抜き進行管理 (match)
+    // 7. 対戦・ステージ勝ち抜き進行管理 (match)
     // =========================================================
     const playerBoard = new PuyoBoard(
       true,
@@ -4048,13 +5495,14 @@
     );
 
     const match = (() => {
+      const PREFS_KEY = 'puyopop_user_prefs_v1';
       let running = false;
       let paused = false;
       let difficulty = 'normal';
       let colorCount = 4;
       let charTraitsEnabled = true;
-      let gameMode = 'free'; // 'free' | 'stage'
-      let stageIndex = 0;    // 0..4 (STAGE 1..5)
+      let gameMode = 'free';
+      let stageIndex = 0;
       let stageOpponents = [];
       let stageTotalScore = 0;
       let matchElapsedTime = 0;
@@ -4062,10 +5510,36 @@
       let selectedPlayerChar = 'luna';
       let selectedCpuChar = 'ignis';
 
+      try {
+        const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+        if (savedPrefs) {
+          if (savedPrefs.playerChar && CHARACTERS[savedPrefs.playerChar]) selectedPlayerChar = savedPrefs.playerChar;
+          if (savedPrefs.cpuChar && CHARACTERS[savedPrefs.cpuChar]) selectedCpuChar = savedPrefs.cpuChar;
+          if (savedPrefs.difficulty) difficulty = savedPrefs.difficulty;
+          if (savedPrefs.colorCount === 4 || savedPrefs.colorCount === 5) colorCount = savedPrefs.colorCount;
+          if (typeof savedPrefs.charTraitsEnabled === 'boolean') charTraitsEnabled = savedPrefs.charTraitsEnabled;
+          if (savedPrefs.gameMode === 'free' || savedPrefs.gameMode === 'stage') gameMode = savedPrefs.gameMode;
+        }
+      } catch (_) {}
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify({
+            playerChar: selectedPlayerChar,
+            cpuChar: selectedCpuChar,
+            difficulty,
+            colorCount,
+            charTraitsEnabled,
+            gameMode
+          }));
+        } catch (_) {}
+      }
+
       let wins = 0;
       let losses = 0;
       let sharedSequence = [];
       let projectiles = [];
+      let playerPairLockedCallback = null;
 
       const fxCanvas = document.getElementById('fxCanvas');
       const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
@@ -4135,6 +5609,7 @@
 
       function setGameMode(mode) {
         gameMode = mode;
+        savePrefs();
         const freeBtn = document.getElementById('gameModeFreeBtn');
         const stageBtn = document.getElementById('gameModeStageBtn');
         const cpuPanel = document.getElementById('cpuCharSelectPanel');
@@ -4161,6 +5636,7 @@
 
       function setDifficulty(diff) {
         difficulty = diff;
+        savePrefs();
         const map = {
           easy: document.getElementById('diffEasyBtn'),
           normal: document.getElementById('diffNormalBtn'),
@@ -4176,6 +5652,7 @@
 
       function setColorCount(cnt) {
         colorCount = cnt;
+        savePrefs();
         const b4 = document.getElementById('mode4Btn');
         const b5 = document.getElementById('mode5Btn');
         if (b4) b4.className = cnt === 4
@@ -4188,6 +5665,7 @@
 
       function setCharTraitsEnabled(enabled) {
         charTraitsEnabled = !!enabled;
+        savePrefs();
         const onBtn = document.getElementById('traitsOnBtn');
         const offBtn = document.getElementById('traitsOffBtn');
         const headerBadge = document.getElementById('traitsActiveBadge');
@@ -4270,6 +5748,7 @@
             `;
             btn.addEventListener('click', () => {
               selectedPlayerChar = ch.id;
+              savePrefs();
               updateCharDescriptions();
               soundEngine.ensureInit();
               soundEngine.speakCharacter(ch.id, 'select');
@@ -4298,6 +5777,7 @@
             `;
             btn.addEventListener('click', () => {
               selectedCpuChar = ch.id;
+              savePrefs();
               updateCharDescriptions();
               soundEngine.ensureInit();
               soundEngine.speakCharacter(ch.id, 'select');
@@ -4311,6 +5791,22 @@
 
       function renderBgmSlots() {
         const grid = document.getElementById('bgmSlotGrid');
+        const statusEl = document.getElementById('bgmSaveStatus');
+        const clearAllBtn = document.getElementById('btnClearAllBgm');
+        const savedCount = Object.keys(soundEngine.customBgmNames).length;
+
+        if (statusEl) {
+          statusEl.textContent = savedCount > 0
+            ? `保存済: ${savedCount}スロット`
+            : '未設定時は内蔵BGM';
+          statusEl.className = savedCount > 0
+            ? 'text-[9px] font-bold text-emerald-200'
+            : 'text-[9px] text-white/65';
+        }
+        if (clearAllBtn) {
+          clearAllBtn.classList.toggle('hidden', savedCount === 0);
+        }
+
         if (!grid) return;
         const slots = [
           { id: 'free', label: 'フリー/共通' },
@@ -4324,13 +5820,13 @@
         for (const sl of slots) {
           const fileName = soundEngine.customBgmNames[sl.id];
           const cell = document.createElement('div');
-          cell.className = 'relative flex items-center';
+          cell.className = 'relative flex items-center min-w-0';
           cell.innerHTML = `
-            <label class="w-full cursor-pointer py-1 px-1.5 rounded-lg ${fileName ? 'bg-sky-500/40 border-sky-300' : 'bg-white/10 border-white/20'} hover:bg-white/20 border text-center text-[9px] font-bold text-white truncate" title="${fileName || sl.label + ' BGM選択'}">
-              ${fileName ? '♪ ' + fileName : '🎵 ' + sl.label}
+            <label class="w-full cursor-pointer py-1 px-1.5 rounded-lg ${fileName ? 'bg-emerald-500/35 border-emerald-300/70' : 'bg-white/10 border-white/20'} hover:bg-white/20 border text-center text-[9px] font-bold text-white truncate" title="${fileName ? '保存済: ' + fileName : sl.label + ' BGM選択'}">
+              ${fileName ? '✅ ' + fileName : '🎵 ' + sl.label}
               <input type="file" accept="audio/*,video/*" class="hidden" />
             </label>
-            ${fileName ? `<button type="button" class="ml-0.5 px-1 py-0.5 rounded bg-rose-500/60 text-[9px] font-black text-white">×</button>` : ''}
+            ${fileName ? `<button type="button" class="ml-0.5 px-1 py-0.5 rounded bg-rose-500/60 hover:bg-rose-500 text-[9px] font-black text-white shrink-0" title="このBGMを削除">×</button>` : ''}
           `;
           const input = cell.querySelector('input');
           input.addEventListener('change', (e) => {
@@ -4353,7 +5849,7 @@
 
       function showModal(viewId) {
         const overlay = document.getElementById('modalOverlay');
-        const views = ['startView', 'pauseView', 'resultView'];
+        const views = ['startView', 'pauseView', 'resultView', 'cropEditorView'];
         if (!overlay) return;
 
         if (!viewId) {
@@ -4457,6 +5953,7 @@
         running = false;
         paused = false;
         soundEngine.stopBgm();
+        renderSheetUploadButtons();
         renderCharSelectors();
         renderBgmSlots();
         soundEngine.renderVoicevoxSettings();
@@ -4696,7 +6193,6 @@
           return;
         }
 
-        // 本家準拠アイコン表示（岩=30個, 大=6個, 小=1個）
         let rem = pendingCount;
         const rocks = Math.floor(rem / 30); rem %= 30;
         const bigs = Math.floor(rem / 6); rem %= 6;
@@ -4767,6 +6263,8 @@
         isCharTraitsEnabled: () => charTraitsEnabled,
         getCurrentOjamaRate,
         getGameMode: () => gameMode,
+        getDifficulty: () => difficulty,
+        getColorCount: () => colorCount,
         getStageIndex: () => stageIndex,
         advanceStage: () => {
           stageIndex = Math.min(4, stageIndex + 1);
@@ -4799,16 +6297,19 @@
         launchOjamaProjectiles,
         spawnOffsetClashFx,
         resizeFxCanvas,
+        setOnPlayerPairLocked: (fn) => { playerPairLockedCallback = fn; },
+        onPlayerPairLocked: () => {
+          if (typeof playerPairLockedCallback === 'function') playerPairLockedCallback();
+        },
         step
       };
     })();
 
     // =========================================================
-    // 7. 十字キー (D-Pad) ＋ A/Bボタン ＋ 配置カスタマイズ制御
+    // 8. 十字キー (D-Pad) ＋ A/Bボタン ＋ 配置カスタマイズ制御
     // =========================================================
     function initControls() {
       const dpadBase = document.getElementById('dpadBase');
-      const dpadUp = document.getElementById('dpadUp');
       const dpadDown = document.getElementById('dpadDown');
       const dpadLeft = document.getElementById('dpadLeft');
       const dpadRight = document.getElementById('dpadRight');
@@ -4932,9 +6433,9 @@
       let activeDir = null;
       let dasTimeout = null;
       let arrInterval = null;
+      let requireDownRelease = false;
 
       function clearDpadVisuals() {
-        if (dpadUp) dpadUp.classList.remove('active');
         if (dpadDown) dpadDown.classList.remove('active');
         if (dpadLeft) dpadLeft.classList.remove('active');
         if (dpadRight) dpadRight.classList.remove('active');
@@ -4946,6 +6447,12 @@
       }
 
       function setDpadDirection(dir) {
+        if (dir !== 'down') {
+          requireDownRelease = false;
+        }
+        if (dir === 'down' && requireDownRelease) {
+          return;
+        }
         if (dir === activeDir) return;
         activeDir = dir;
         clearDpadVisuals();
@@ -4960,93 +6467,150 @@
           dasTimeout = setTimeout(() => {
             arrInterval = setInterval(() => {
               if (match.isRunning() && !match.isPaused()) playerBoard.moveHorizontal(-1);
-            }, 65);
-          }, 165);
+            }, 68);
+          }, 175);
         } else if (dir === 'right') {
           if (dpadRight) dpadRight.classList.add('active');
           playerBoard.moveHorizontal(1);
           dasTimeout = setTimeout(() => {
             arrInterval = setInterval(() => {
               if (match.isRunning() && !match.isPaused()) playerBoard.moveHorizontal(1);
-            }, 65);
-          }, 165);
+            }, 68);
+          }, 175);
         } else if (dir === 'down') {
           if (dpadDown) dpadDown.classList.add('active');
           playerBoard.softDropping = true;
-        } else if (dir === 'up') {
-          if (dpadUp) dpadUp.classList.add('active');
-          playerBoard.rotate(1);
         }
       }
 
-      function detectDpadDirFromEvent(e) {
+      match.setOnPlayerPairLocked(() => {
+        if (activeDir === 'down') {
+          requireDownRelease = true;
+          activeDir = null;
+          clearDpadVisuals();
+          playerBoard.softDropping = false;
+        }
+      });
+
+      function detectDpadDirFromEvent(e, prevDir) {
         if (!dpadBase) return null;
         const rect = dpadBase.getBoundingClientRect();
         const cx = rect.left + rect.width * 0.5;
         const cy = rect.top + rect.height * 0.5;
         const dx = e.clientX - cx;
         const dy = e.clientY - cy;
-        if (Math.hypot(dx, dy) < 8) return null;
+        const dist = Math.hypot(dx, dy);
 
-        if (Math.abs(dx) > Math.abs(dy)) {
-          return dx < 0 ? 'left' : 'right';
-        } else {
-          return dy < 0 ? 'up' : 'down';
+        if (dist < 14) return null;
+
+        if (dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.45) {
+          return prevDir === 'left' || prevDir === 'right' ? prevDir : null;
         }
+
+        if (prevDir === 'left' || prevDir === 'right') {
+          if (dy > 0 && dy > Math.abs(dx) * 1.45) {
+            return 'down';
+          }
+          return dx < 0 ? 'left' : 'right';
+        }
+
+        if (prevDir === 'down') {
+          if (dy <= 0 || Math.abs(dx) > dy * 1.45) {
+            return dx < 0 ? 'left' : 'right';
+          }
+          return 'down';
+        }
+
+        if (dy > 0 && dy > Math.abs(dx) * 1.15) {
+          return 'down';
+        }
+        return dx < 0 ? 'left' : 'right';
       }
 
-      if (dpadBase) {
+      const dpadTouchTarget = dpadWrapper || dpadBase;
+      if (dpadTouchTarget) {
         let dpadPointerId = null;
-        dpadBase.addEventListener('pointerdown', (e) => {
+        dpadTouchTarget.addEventListener('pointerdown', (e) => {
           if (padEditMode) return;
           e.preventDefault();
           soundEngine.ensureInit();
+          if (dpadPointerId !== null) return;
           dpadPointerId = e.pointerId;
-          try { dpadBase.setPointerCapture(e.pointerId); } catch (_) {}
-          setDpadDirection(detectDpadDirFromEvent(e));
+          try { dpadTouchTarget.setPointerCapture(e.pointerId); } catch (_) {}
+          setDpadDirection(detectDpadDirFromEvent(e, null));
         });
 
-        dpadBase.addEventListener('pointermove', (e) => {
+        dpadTouchTarget.addEventListener('pointermove', (e) => {
           if (padEditMode || e.pointerId !== dpadPointerId) return;
           e.preventDefault();
-          setDpadDirection(detectDpadDirFromEvent(e));
+          setDpadDirection(detectDpadDirFromEvent(e, activeDir));
         });
 
         const releaseDpad = (e) => {
           if (e.pointerId !== dpadPointerId) return;
           dpadPointerId = null;
+          requireDownRelease = false;
           setDpadDirection(null);
         };
-        dpadBase.addEventListener('pointerup', releaseDpad);
-        dpadBase.addEventListener('pointercancel', releaseDpad);
+        dpadTouchTarget.addEventListener('pointerup', releaseDpad);
+        dpadTouchTarget.addEventListener('pointercancel', releaseDpad);
       }
 
+      let lastAbPressTime = 0;
       function bindActionButton(btn, rotDir) {
         if (!btn) return;
+        let activePointerId = null;
         btn.addEventListener('pointerdown', (e) => {
           if (padEditMode) return;
           e.preventDefault();
+          e.stopPropagation();
           soundEngine.ensureInit();
+          if (activePointerId !== null) return;
+
+          const now = performance.now();
+          if (now - lastAbPressTime < 35) return;
+          lastAbPressTime = now;
+
+          activePointerId = e.pointerId;
+          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
           btn.classList.add('pressed');
           if (match.isRunning() && !match.isPaused()) {
             playerBoard.rotate(rotDir);
           }
         });
-        const releaseBtn = () => btn.classList.remove('pressed');
+        const releaseBtn = (e) => {
+          if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+          activePointerId = null;
+          btn.classList.remove('pressed');
+        };
         btn.addEventListener('pointerup', releaseBtn);
         btn.addEventListener('pointercancel', releaseBtn);
-        btn.addEventListener('pointerleave', releaseBtn);
       }
 
-      bindActionButton(btnRotateCW, 1);   // Aボタン：時計回り
-      bindActionButton(btnRotateCCW, -1); // Bボタン：反時計回り
+      bindActionButton(btnRotateCW, 1);
+      bindActionButton(btnRotateCCW, -1);
+
+      function clearAllInputs() {
+        requireDownRelease = false;
+        setDpadDirection(null);
+        if (btnRotateCW) btnRotateCW.classList.remove('pressed');
+        if (btnRotateCCW) btnRotateCCW.classList.remove('pressed');
+      }
+
+      window.addEventListener('blur', clearAllInputs);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearAllInputs();
+      });
 
       window.addEventListener('keydown', (e) => {
         if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
           e.preventDefault();
         }
         if (e.code === 'Escape' || e.code === 'KeyP') {
-          if (match.isRunning()) match.togglePause();
+          if (match.isRunning()) {
+            clearAllInputs();
+            match.togglePause();
+          }
           return;
         }
         if (!match.isRunning() || match.isPaused()) return;
@@ -5055,7 +6619,7 @@
           setDpadDirection('left');
         } else if (e.code === 'ArrowRight' && !e.repeat) {
           setDpadDirection('right');
-        } else if (e.code === 'ArrowDown') {
+        } else if (e.code === 'ArrowDown' && !e.repeat) {
           setDpadDirection('down');
         } else if ((e.code === 'ArrowUp' || e.code === 'KeyX' || e.code === 'Space') && !e.repeat) {
           playerBoard.rotate(1);
@@ -5067,12 +6631,15 @@
       window.addEventListener('keyup', (e) => {
         if (e.code === 'ArrowLeft' && activeDir === 'left') setDpadDirection(null);
         if (e.code === 'ArrowRight' && activeDir === 'right') setDpadDirection(null);
-        if (e.code === 'ArrowDown' && activeDir === 'down') setDpadDirection(null);
+        if (e.code === 'ArrowDown') {
+          requireDownRelease = false;
+          if (activeDir === 'down') setDpadDirection(null);
+        }
       });
     }
 
     // =========================================================
-    // 8. アプリケーション起動・UIイベント初期化
+    // 9. アプリケーション起動・UIイベント初期化
     // =========================================================
     function initApp() {
       const bindClick = (id, fn) => {
@@ -5116,39 +6683,97 @@
       bindClick('btnNextStage', () => match.advanceStage());
       bindClick('btnRetry', () => match.retryCurrentMatch());
 
-      // 設定シート画像読込イベント
-      const sheetInputs = [
-        ['inputSheetLuna', 'luna'],
-        ['inputSheetIgnis', 'ignis'],
-        ['inputSheetMint', 'mint'],
-        ['inputSheetNova', 'nova'],
-        ['inputSheetPico', 'pico'],
-        ['inputSheetXenon', 'xenon']
-      ];
-      for (const [inputId, charId] of sheetInputs) {
-        const el = document.getElementById(inputId);
-        if (el) {
-          el.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (file) loadSheetFromFile(charId, file);
-          });
-        }
-      }
-
       bindClick('btnClearSheets', async () => {
         await portraitStorage.clearAll();
-        updateSheetLoadStatus();
+        renderSheetUploadButtons();
         match.renderCharSelectors();
         playerBoard.setAvatarMood('normal', true);
         cpuBoard.setAvatarMood('normal', true);
       });
 
-      const vvEndpointInput = document.getElementById('vvEndpointInput');
-      if (vvEndpointInput) {
-        vvEndpointInput.addEventListener('change', (e) => {
-          soundEngine.setVvBaseUrl(e.target.value);
+      bindClick('btnClearAllBgm', () => {
+        soundEngine.clearAllCustomBgm();
+        match.renderBgmSlots();
+      });
+
+      cropEditor.bindEditorEvents();
+      bindClick('btnVvPreset50021', () => {
+        const input = document.getElementById('vvEndpointInput');
+        if (input) input.value = 'http://127.0.0.1:50021';
+        soundEngine.setVvBaseUrl('http://127.0.0.1:50021');
+        soundEngine.connectVoicevox(false);
+      });
+      bindClick('btnVvPreset10101', () => {
+        const input = document.getElementById('vvEndpointInput');
+        if (input) input.value = 'http://127.0.0.1:10101';
+        soundEngine.setVvBaseUrl('http://127.0.0.1:10101');
+        soundEngine.connectVoicevox(false);
+      });
+      bindClick('btnVvHelpToggle', () => {
+        const diagBox = document.getElementById('vvDiagBox');
+        if (diagBox) diagBox.classList.toggle('hidden');
+      });
+      bindClick('btnExportGithubVoicesZip', () => {
+        soundEngine.ensureInit();
+        soundEngine.exportGithubVoicesZip();
+      });
+      const inputLocalVoicesDir = document.getElementById('inputLocalVoicesDir');
+      if (inputLocalVoicesDir) {
+        inputLocalVoicesDir.addEventListener('change', (e) => {
+          soundEngine.ensureInit();
+          soundEngine.loadLocalVoicesFromFiles(e.target.files);
         });
       }
+      bindClick('btnDownloadWinBat', () => {
+        try {
+          const batLines = [
+            '@echo off',
+            'chcp 65001 >nul',
+            'cd /d "%~dp0"',
+            'echo ======================================================',
+            'echo  PUYO POP! VS ローカルサーバー (VOICEVOX直接連携用)',
+            'echo  http://localhost:8765/index.html を開きます...',
+            'echo ======================================================',
+            'start "" "http://localhost:8765/index.html"',
+            'powershell -NoProfile -ExecutionPolicy Bypass -Command "$l = New-Object System.Net.HttpListener; $l.Prefixes.Add(\'http://localhost:8765/\'); $l.Start(); Write-Host \'起動中... このウィンドウを閉じると終了します\'; while ($l.IsListening) { $c = $l.GetContext(); $p = $c.Request.Url.LocalPath.TrimStart(\'/\'); if ([string]::IsNullOrEmpty($p)) { $p = \'index.html\' }; $f = Join-Path (Get-Location) $p; if (Test-Path $f -PathType Leaf) { $b = [System.IO.File]::ReadAllBytes($f); $ext = [System.IO.Path]::GetExtension($f).ToLower(); $ct = switch ($ext) { \'.html\' {\'text/html; charset=utf-8\'} \'.wav\' {\'audio/wav\'} \'.mp3\' {\'audio/mpeg\'} \'.ogg\' {\'audio/ogg\'} \'.js\' {\'application/javascript\'} \'.css\' {\'text/css\'} default {\'application/octet-stream\'} }; $c.Response.ContentType = $ct; $c.Response.ContentLength64 = $b.Length; $c.Response.OutputStream.Write($b, 0, $b.Length) } else { $c.Response.StatusCode = 404 }; $c.Response.Close() }"'
+          ].join('\r\n');
+          const blob = new Blob([batLines], { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'VOICEVOX連携起動.bat';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (_) {}
+      });
+      bindClick('btnDownloadStandalone', () => {
+        try {
+          const cloneDoc = document.documentElement.cloneNode(true);
+          const oldEmbed = cloneDoc.querySelector('#embeddedPortraitsScript');
+          if (oldEmbed) oldEmbed.remove();
+          if (portraitStorage.hasAny()) {
+            const embedScript = cloneDoc.ownerDocument.createElement('script');
+            embedScript.id = 'embeddedPortraitsScript';
+            embedScript.textContent = `window.__EMBEDDED_PORTRAITS__ = ${JSON.stringify(portraitStorage.portraits)};`;
+            const bodyEl = cloneDoc.querySelector('body');
+            if (bodyEl && bodyEl.firstChild) {
+              bodyEl.insertBefore(embedScript, bodyEl.firstChild);
+            }
+          }
+          const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (_) {}
+      });
       bindClick('btnVvConnect', () => {
         soundEngine.ensureInit();
         const input = document.getElementById('vvEndpointInput');
@@ -5158,23 +6783,36 @@
 
       initControls();
 
+      renderSheetUploadButtons();
+
       try {
         portraitStorage.loadAll().then(() => {
-          updateSheetLoadStatus();
+          renderSheetUploadButtons();
           match.renderCharSelectors();
           playerBoard.setAvatarMood('normal', true);
           cpuBoard.setAvatarMood('normal', true);
         }).catch(() => {});
       } catch (_) {}
 
-      match.setGameMode('free');
-      match.setDifficulty('normal');
-      match.setColorCount(4);
-      match.setCharTraitsEnabled(true);
+      try {
+        bgmStorage.loadAllIntoSoundEngine().then(() => {
+          match.renderBgmSlots();
+        }).catch(() => {});
+      } catch (_) {}
+
+      match.setGameMode(match.getGameMode());
+      match.setDifficulty(match.getDifficulty());
+      match.setColorCount(match.getColorCount());
+      match.setCharTraitsEnabled(match.isCharTraitsEnabled());
       match.renderCharSelectors();
       match.renderBgmSlots();
       soundEngine.renderVoicevoxSettings();
-      soundEngine.connectVoicevox(true).catch(() => {});
+
+      Promise.all([
+        soundEngine.detectStaticVoices().catch(() => false),
+        soundEngine.connectVoicevox(true).catch(() => false)
+      ]).catch(() => {});
+
       playerBoard.setCharacter('luna');
       cpuBoard.setCharacter('ignis');
 
